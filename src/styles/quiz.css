@@ -521,3 +521,664 @@ body.quiz-page-active.light-theme .quiz-page-root,
   .result-buttons button,
   .next-btn { width: 100%; }
 }
+
+/* =========================================================
+   Quiz Page Visual Enhancements
+   Quiz-scoped only (quiz.css). Adds ambient background,
+   depth, soft shadows, hover motion and glow effects while
+   preserving existing fonts, sizes, colors and layout.
+   ========================================================= */
+
+/* --- Ambient page background inspired by Dashboard / DSA --- */
+body.quiz-page-active,
+.quiz-page-root {
+  background-image:
+    radial-gradient(circle at 12% 18%, rgba(99, 102, 241, 0.20) 0%, transparent 42%),
+    radial-gradient(circle at 88% 82%, rgba(236, 72, 153, 0.16) 0%, transparent 42%),
+    linear-gradient(135deg, rgba(15, 23, 42, 0.90) 0%, rgba(15, 23, 42, 0.80) 55%, rgba(15, 23, 42, 0.90) 100%),
+    url("../assets/images/dashboard-bg.jpg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+
+body.quiz-page-active.light-theme,
+body.quiz-page-active.light-theme .quiz-page-root,
+.quiz-page-root.light-theme {
+  background-image:
+    radial-gradient(circle at 12% 18%, rgba(99, 102, 241, 0.14) 0%, transparent 42%),
+    radial-gradient(circle at 88% 82%, rgba(236, 72, 153, 0.12) 0%, transparent 42%),
+    linear-gradient(135deg, rgba(248, 250, 252, 0.93) 0%, rgba(241, 245, 249, 0.88) 55%, rgba(248, 250, 252, 0.93) 100%),
+    url("../assets/images/dashboard-bg.jpg");
+}
+
+/* --- Page banner depth --- */
+.page-head {
+  box-shadow: 0 24px 60px rgba(79, 70, 229, 0.28);
+}
+.page-head::after {
+  content: '';
+  position: absolute;
+  width: 280px;
+  height: 280px;
+  background: radial-gradient(circle, rgba(236, 72, 153, 0.30), transparent 70%);
+  border-radius: 50%;
+  bottom: -160px;
+  left: -70px;
+  pointer-events: none;
+  animation: quizOrbFloat 14s ease-in-out infinite;
+}
+.page-head h1 {
+  text-shadow: 0 6px 24px rgba(15, 23, 42, 0.28);
+}
+.page-head .eyebrow {
+  text-shadow: 0 2px 12px rgba(15, 23, 42, 0.25);
+}
+
+@keyframes quizOrbFloat {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(18px, -16px, 0) scale(1.12); }
+}
+
+/* --- Subject filter pills --- */
+.filter-btn {
+  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+}
+.filter-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(99, 102, 241, 0.18);
+}
+.filter-btn.active {
+  box-shadow: 0 10px 26px rgba(99, 102, 241, 0.40), inset 0 0 0 1px rgba(129, 140, 248, 0.4);
+}
+
+.test-count {
+  box-shadow: 0 4px 14px rgba(99, 102, 241, 0.15);
+  transition: box-shadow 0.3s ease, transform 0.3s ease;
+}
+.test-count:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(99, 102, 241, 0.25);
+}
+
+/* --- Mock test cards --- */
+.mock-card {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease, background 0.35s ease;
+}
+.mock-card > * {
+  position: relative;
+  z-index: 1;
+}
+.mock-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, var(--primary), var(--accent), transparent);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+  z-index: 2;
+}
+.mock-card::after {
+  content: '';
+  position: absolute;
+  top: -90px;
+  right: -70px;
+  width: 190px;
+  height: 190px;
+  background: radial-gradient(circle, rgba(99, 102, 241, 0.24), transparent 70%);
+  border-radius: 50%;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+  z-index: 0;
+}
+.mock-card:hover {
+  transform: translateY(-8px) scale(1.01);
+  box-shadow: 0 24px 55px rgba(99, 102, 241, 0.32), 0 0 0 1px rgba(99, 102, 241, 0.35);
+}
+.mock-card:hover::before,
+.mock-card:hover::after {
+  opacity: 1;
+}
+.mock-card .card-start {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.mock-card .card-start:hover {
+  box-shadow: 0 12px 30px rgba(99, 102, 241, 0.45);
+}
+
+/* --- Shared primary / secondary button polish --- */
+.primary-btn:focus-visible,
+.secondary-btn:focus-visible,
+.filter-btn:focus-visible,
+.bookmark-btn:focus-visible,
+.surprise-mini:focus-visible,
+.option:focus-visible {
+  outline: 2px solid var(--primary-light);
+  outline-offset: 2px;
+}
+.secondary-btn:hover {
+  box-shadow: 0 10px 26px rgba(99, 102, 241, 0.28);
+}
+
+/* --- Quiz info stat boxes --- */
+.info-box {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+}
+.info-box:hover {
+  transform: translateY(-3px);
+  border-color: var(--primary);
+  box-shadow: 0 12px 30px rgba(99, 102, 241, 0.22);
+}
+
+/* --- Question & result panels --- */
+.question-card {
+  position: relative;
+  overflow: hidden;
+}
+.result-box {
+  position: relative;
+}
+.question-card,
+.result-box {
+  transition: box-shadow 0.35s ease, border-color 0.35s ease;
+}
+.question-card::before,
+.result-box::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(99, 102, 241, 0.6), rgba(236, 72, 153, 0.5), transparent);
+  opacity: 0.85;
+  pointer-events: none;
+}
+.question-card:hover,
+.result-box:hover {
+  box-shadow: 0 22px 55px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(99, 102, 241, 0.18);
+}
+
+/* --- Progress glow --- */
+.progress-fill,
+.analysis-track i,
+#performanceFill {
+  box-shadow: 0 0 12px rgba(99, 102, 241, 0.45);
+}
+
+/* --- Option buttons --- */
+.option {
+  position: relative;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+}
+.option:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(99, 102, 241, 0.18);
+}
+.option.selected {
+  box-shadow: inset 0 0 0 1px rgba(99, 102, 241, 0.5), 0 12px 28px rgba(99, 102, 241, 0.22);
+}
+
+/* --- Question palette + bookmarks --- */
+.palette button {
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+.palette button:hover {
+  transform: translateY(-2px);
+  border-color: var(--primary);
+  box-shadow: 0 6px 16px rgba(99, 102, 241, 0.25);
+}
+.palette button.current {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(99, 102, 241, 0.45);
+}
+.bookmark-btn,
+.surprise-mini {
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+}
+.bookmark-btn:hover,
+.surprise-mini:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(99, 102, 241, 0.18);
+}
+
+/* --- Result celebrations & analysis cards --- */
+.result-icon {
+  box-shadow: 0 0 0 8px rgba(16, 185, 129, 0.08), 0 12px 30px rgba(16, 185, 129, 0.25);
+  animation: quizResultPulse 2.8s ease-in-out infinite;
+}
+@keyframes quizResultPulse {
+  0%, 100% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0.08), 0 12px 30px rgba(16, 185, 129, 0.20); }
+  50% { box-shadow: 0 0 0 14px rgba(16, 185, 129, 0.04), 0 16px 38px rgba(16, 185, 129, 0.30); }
+}
+
+.result-details div,
+.analysis-item {
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+.result-details div:hover,
+.analysis-item:hover {
+  transform: translateY(-2px);
+  border-color: var(--primary);
+  box-shadow: 0 10px 22px rgba(99, 102, 241, 0.16);
+}
+
+.score-analysis,
+.study-suggestion,
+.topic-performance {
+  position: relative;
+  transition: box-shadow 0.3s ease, border-color 0.3s ease;
+}
+.score-analysis:hover,
+.study-suggestion:hover,
+.topic-performance:hover {
+  border-color: rgba(99, 102, 241, 0.4);
+  box-shadow: 0 14px 34px rgba(99, 102, 241, 0.16);
+}
+
+.suggestion-icon {
+  box-shadow: 0 8px 20px rgba(99, 102, 241, 0.35);
+  animation: quizFloatSoft 4s ease-in-out infinite;
+}
+@keyframes quizFloatSoft {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+.topic-row {
+  border-radius: 8px;
+  transition: background 0.25s ease, padding-left 0.25s ease;
+}
+.topic-row:hover {
+  background: rgba(99, 102, 241, 0.06);
+  padding-left: 8px;
+}
+
+/* --- Modals & review cards --- */
+.start-box,
+.review-box {
+  transition: box-shadow 0.3s ease, transform 0.3s ease;
+}
+.start-box {
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(99, 102, 241, 0.25);
+  animation: quizModalRise 0.3s ease;
+}
+@keyframes quizModalRise {
+  from { opacity: 0; transform: translateY(16px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.mistake-card {
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.mistake-card:hover {
+  transform: translateX(4px);
+  box-shadow: 0 12px 26px rgba(239, 68, 68, 0.16);
+}
+
+/* --- Toast --- */
+.toast {
+  box-shadow: 0 14px 34px rgba(99, 102, 241, 0.35);
+}
+
+/* --- Responsive / motion preferences --- */
+@media (max-width: 768px) {
+  body.quiz-page-active,
+  .quiz-page-root {
+    background-attachment: scroll;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-head::after,
+  .result-icon,
+  .suggestion-icon,
+  .start-box {
+    animation: none;
+  }
+  .mock-card,
+  .option,
+  .palette button,
+  .info-box,
+  .filter-btn,
+  .bookmark-btn,
+  .surprise-mini,
+  .result-details div,
+  .analysis-item,
+  .mistake-card,
+  .topic-row {
+    transition: none;
+  }
+  .mock-card:hover,
+  .option:hover,
+  .palette button:hover,
+  .info-box:hover,
+  .filter-btn:hover,
+  .bookmark-btn:hover,
+  .surprise-mini:hover,
+  .result-details div:hover,
+  .analysis-item:hover,
+  .mistake-card:hover {
+    transform: none;
+  }
+}
+
+/* =========================================================
+   Quiz Page — Premium Visual Layer (V2)
+   Quiz-scoped only. Richer layered backgrounds, hero lighting,
+   depth, entrance motion and refined interaction states.
+   Fonts, sizes, text/button colors and layout are untouched.
+   ========================================================= */
+
+/* ---------- Ambient page background: layered mesh + texture ---------- */
+body.quiz-page-active,
+.quiz-page-root {
+  background-color: #0B1120;
+  background-image:
+    radial-gradient(rgba(148, 163, 184, 0.10) 1px, transparent 1.6px),
+    radial-gradient(ellipse 55% 55% at 8% 6%, rgba(99, 102, 241, 0.34) 0%, transparent 62%),
+    radial-gradient(ellipse 50% 50% at 92% 10%, rgba(139, 92, 246, 0.26) 0%, transparent 62%),
+    radial-gradient(ellipse 45% 45% at 2% 62%, rgba(6, 182, 212, 0.14) 0%, transparent 62%),
+    radial-gradient(ellipse 65% 55% at 55% 108%, rgba(236, 72, 153, 0.22) 0%, transparent 62%),
+    linear-gradient(180deg, rgba(11, 17, 32, 0.78) 0%, rgba(15, 23, 42, 0.92) 55%, rgba(9, 14, 28, 0.96) 100%),
+    url("../assets/images/dashboard-bg.jpg");
+  background-size: 24px 24px, cover, cover, cover, cover, cover, cover;
+  background-position: 0 0, center, center, center, center, center, center;
+  background-repeat: repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
+  background-attachment: fixed;
+}
+
+body.quiz-page-active.light-theme,
+body.quiz-page-active.light-theme .quiz-page-root,
+.quiz-page-root.light-theme {
+  background-color: #EEF2FF;
+  background-image:
+    radial-gradient(rgba(15, 23, 42, 0.055) 1px, transparent 1.6px),
+    radial-gradient(ellipse 55% 55% at 8% 6%, rgba(99, 102, 241, 0.22) 0%, transparent 62%),
+    radial-gradient(ellipse 50% 50% at 92% 10%, rgba(139, 92, 246, 0.16) 0%, transparent 62%),
+    radial-gradient(ellipse 45% 45% at 2% 62%, rgba(6, 182, 212, 0.14) 0%, transparent 62%),
+    radial-gradient(ellipse 65% 55% at 55% 108%, rgba(236, 72, 153, 0.14) 0%, transparent 62%),
+    linear-gradient(180deg, rgba(248, 250, 252, 0.88) 0%, rgba(241, 245, 249, 0.94) 55%, rgba(238, 242, 255, 0.96) 100%),
+    url("../assets/images/dashboard-bg.jpg");
+}
+
+/* ---------- Hero: layered lighting, texture & floating glow ---------- */
+.page-head {
+  background:
+    repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.045) 0px, rgba(255, 255, 255, 0.045) 1px, transparent 1px, transparent 18px),
+    radial-gradient(ellipse 55% 100% at 10% -10%, rgba(255, 255, 255, 0.36) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 120% at 92% 0%, rgba(255, 255, 255, 0.18) 0%, transparent 55%),
+    radial-gradient(circle at 78% 120%, rgba(236, 72, 153, 0.55) 0%, transparent 55%),
+    linear-gradient(135deg, #6366F1 0%, #8B5CF6 46%, #EC4899 100%);
+  background-size: auto, auto, auto, auto, cover;
+  box-shadow: 0 30px 70px rgba(79, 70, 229, 0.35);
+}
+.page-head::before {
+  width: 460px;
+  height: 460px;
+  top: -220px;
+  right: -140px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.40) 0%, rgba(255, 255, 255, 0.08) 45%, transparent 70%);
+  animation: quizHeroGlow 18s ease-in-out infinite;
+  z-index: 0;
+}
+.page-head::after {
+  width: 380px;
+  height: 380px;
+  bottom: -220px;
+  left: -120px;
+  background: radial-gradient(circle, rgba(236, 72, 153, 0.55) 0%, rgba(236, 72, 153, 0.12) 45%, transparent 70%);
+  animation: quizHeroGlow 22s ease-in-out infinite reverse;
+  z-index: 0;
+}
+@keyframes quizHeroGlow {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.9; }
+  50% { transform: translate3d(-24px, 18px, 0) scale(1.12); opacity: 1; }
+}
+.page-head > div {
+  animation: quizHeroIn 0.8s cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
+}
+@keyframes quizHeroIn {
+  from { opacity: 0; transform: translateY(28px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+body.quiz-page-active.light-theme .page-head {
+  box-shadow: 0 26px 62px rgba(99, 102, 241, 0.24);
+}
+
+/* ---------- Content entrance ---------- */
+.filter-row {
+  animation: quizFadeUp 0.6s ease backwards 0.08s;
+}
+.mock-heading {
+  animation: quizFadeUp 0.6s ease backwards 0.16s;
+}
+.quiz-details,
+.question-card,
+.result-box {
+  animation: quizCardIn 0.55s cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
+}
+@keyframes quizFadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes quizCardIn {
+  from { opacity: 0; transform: translateY(22px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ---------- Mock cards: layered surface, sheen & lift ---------- */
+.mock-card {
+  background-image:
+    linear-gradient(155deg, rgba(255, 255, 255, 0.075) 0%, rgba(255, 255, 255, 0) 42%),
+    radial-gradient(120% 90% at 100% 0%, rgba(99, 102, 241, 0.16) 0%, transparent 55%),
+    var(--card-bg);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  animation: quizCardIn 0.6s cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
+}
+.mock-card:nth-child(1) { animation-delay: 0.05s; }
+.mock-card:nth-child(2) { animation-delay: 0.11s; }
+.mock-card:nth-child(3) { animation-delay: 0.17s; }
+.mock-card:nth-child(4) { animation-delay: 0.23s; }
+.mock-card:nth-child(5) { animation-delay: 0.29s; }
+.mock-card:nth-child(6) { animation-delay: 0.35s; }
+.mock-card::after {
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: auto;
+  height: auto;
+  border-radius: inherit;
+  background:
+    radial-gradient(120% 100% at 100% 0%, rgba(99, 102, 241, 0.22) 0%, transparent 55%),
+    linear-gradient(135deg, transparent 42%, rgba(255, 255, 255, 0.08) 50%, transparent 58%);
+  transition: opacity 0.45s ease;
+}
+.mock-card:hover {
+  transform: translateY(-10px) scale(1.012);
+  border-color: var(--primary);
+  box-shadow: 0 30px 70px rgba(99, 102, 241, 0.38), 0 0 0 1px rgba(129, 140, 248, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+}
+body.quiz-page-active.light-theme .mock-card {
+  background-image:
+    linear-gradient(155deg, rgba(99, 102, 241, 0.06) 0%, rgba(255, 255, 255, 0) 45%),
+    radial-gradient(120% 90% at 100% 0%, rgba(99, 102, 241, 0.08) 0%, transparent 55%),
+    var(--card-bg);
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+body.quiz-page-active.light-theme .mock-card:hover {
+  box-shadow: 0 26px 60px rgba(99, 102, 241, 0.22), 0 0 0 1px rgba(99, 102, 241, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+/* ---------- Stat boxes: layered surface & depth ---------- */
+.info-box {
+  background-image:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0) 50%),
+    var(--card-bg);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+.info-box:hover {
+  box-shadow: 0 16px 38px rgba(99, 102, 241, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+body.quiz-page-active.light-theme .info-box {
+  background-image:
+    linear-gradient(160deg, rgba(99, 102, 241, 0.06) 0%, rgba(255, 255, 255, 0) 50%),
+    var(--card-bg);
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+/* ---------- Main panels: gradient + depth ---------- */
+.question-card,
+.result-box {
+  background-image:
+    radial-gradient(120% 90% at 100% 0%, rgba(99, 102, 241, 0.14) 0%, transparent 55%),
+    linear-gradient(160deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0) 45%),
+    var(--card-bg);
+  box-shadow: 0 16px 44px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.question-card:hover,
+.result-box:hover {
+  box-shadow: 0 26px 64px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(129, 140, 248, 0.30);
+}
+body.quiz-page-active.light-theme .question-card,
+body.quiz-page-active.light-theme .result-box {
+  background-image:
+    radial-gradient(120% 90% at 100% 0%, rgba(99, 102, 241, 0.09) 0%, transparent 55%),
+    linear-gradient(160deg, rgba(255, 255, 255, 0.70) 0%, rgba(255, 255, 255, 0) 45%),
+    var(--card-bg);
+  box-shadow: 0 18px 44px rgba(15, 23, 42, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+body.quiz-page-active.light-theme .question-card:hover,
+body.quiz-page-active.light-theme .result-box:hover {
+  box-shadow: 0 26px 58px rgba(99, 102, 241, 0.18), 0 0 0 1px rgba(99, 102, 241, 0.28);
+}
+
+/* ---------- Analysis / suggestion / topic panels ---------- */
+.score-analysis,
+.study-suggestion,
+.topic-performance {
+  background-image: linear-gradient(160deg, rgba(99, 102, 241, 0.10) 0%, rgba(236, 72, 153, 0.03) 100%);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.16);
+}
+body.quiz-page-active.light-theme .score-analysis,
+body.quiz-page-active.light-theme .study-suggestion,
+body.quiz-page-active.light-theme .topic-performance {
+  background-image: linear-gradient(160deg, rgba(99, 102, 241, 0.07) 0%, rgba(236, 72, 153, 0.02) 100%);
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.07);
+}
+
+/* ---------- Progress tracks: inset depth ---------- */
+.progress-track,
+.analysis-track {
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+body.quiz-page-active.light-theme .progress-track,
+body.quiz-page-active.light-theme .analysis-track {
+  box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.12);
+}
+
+/* ---------- Interactive responsiveness ---------- */
+.primary-btn {
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.primary-btn:hover {
+  transform: translateY(-2px) scale(1.015);
+  box-shadow: 0 14px 34px rgba(99, 102, 241, 0.45);
+}
+.secondary-btn {
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease, background 0.25s ease, color 0.25s ease;
+}
+.secondary-btn:hover {
+  transform: translateY(-2px) scale(1.01);
+  box-shadow: 0 14px 30px rgba(99, 102, 241, 0.30);
+}
+.filter-btn {
+  transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease, color 0.28s ease;
+}
+.filter-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px rgba(99, 102, 241, 0.22);
+}
+.filter-btn.active {
+  box-shadow: 0 12px 30px rgba(99, 102, 241, 0.45), inset 0 0 0 1px rgba(129, 140, 248, 0.45);
+}
+.primary-btn:active,
+.secondary-btn:active,
+.filter-btn:active,
+.bookmark-btn:active,
+.surprise-mini:active,
+.card-start:active,
+.option:active,
+.palette button:active {
+  transform: translateY(0) scale(0.97);
+}
+
+/* ---------- Option / palette polish ---------- */
+.option {
+  background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0) 60%);
+}
+.option:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 28px rgba(99, 102, 241, 0.22);
+}
+.option.selected {
+  box-shadow: inset 0 0 0 1px rgba(129, 140, 248, 0.55), 0 14px 32px rgba(99, 102, 241, 0.26);
+}
+.palette button.current {
+  box-shadow: 0 8px 22px rgba(99, 102, 241, 0.50), 0 0 0 1px rgba(129, 140, 248, 0.5);
+}
+
+/* ---------- Modals: glassy depth ---------- */
+.start-box {
+  background-image:
+    linear-gradient(160deg, rgba(99, 102, 241, 0.14) 0%, rgba(99, 102, 241, 0.02) 55%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0) 100%);
+  box-shadow: 0 40px 90px rgba(0, 0, 0, 0.60), 0 0 0 1px rgba(99, 102, 241, 0.30), 0 0 60px rgba(99, 102, 241, 0.18);
+}
+body.quiz-page-active.light-theme .start-box {
+  background-image:
+    linear-gradient(160deg, rgba(99, 102, 241, 0.10) 0%, rgba(255, 255, 255, 0) 55%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.6) 0%, rgba(255, 255, 255, 0) 100%);
+  box-shadow: 0 30px 80px rgba(15, 23, 42, 0.18), 0 0 0 1px rgba(99, 102, 241, 0.25);
+}
+
+/* ---------- Mobile + motion preferences ---------- */
+@media (max-width: 768px) {
+  body.quiz-page-active,
+  .quiz-page-root {
+    background-attachment: scroll;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-head::before,
+  .page-head::after,
+  .page-head > div,
+  .filter-row,
+  .mock-heading,
+  .mock-card,
+  .quiz-details,
+  .question-card,
+  .result-box {
+    animation: none;
+  }
+  .primary-btn:hover,
+  .secondary-btn:hover,
+  .filter-btn:hover,
+  .mock-card:hover,
+  .option:hover,
+  .bookmark-btn:hover,
+  .surprise-mini:hover {
+    transform: none;
+  }
+}
