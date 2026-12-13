@@ -2,6 +2,23 @@
    Dashboard Page Styles
 =========================== */
 
+.dashboard-page-root {
+  background-image:
+    linear-gradient(135deg, rgba(15, 23, 42, 0.58), rgba(15, 23, 42, 0.68)),
+    url("../assets/images/dashboard-bg.jpg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  min-height: calc(100vh - 72px);
+}
+
+body.light-theme .dashboard-page-root {
+  background-image:
+    linear-gradient(135deg, rgba(248, 250, 252, 0.84), rgba(241, 245, 249, 0.88)),
+    url("../assets/images/dashboard-bg.jpg");
+}
+
 .section {
   padding: 40px 0;
 }
@@ -54,15 +71,15 @@ h2 {
 }
 .welcome-text { position: relative; z-index: 2; }
 .welcome-text .eyebrow {
-  font-size: 13px; font-weight: 600; color: rgba(255,255,255,.85);
-  text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px;
+  font-size: 14px; font-weight: 600; color: rgba(255,255,255,.9);
+  text-transform: uppercase; letter-spacing: 1.2px; margin-bottom: 10px;
 }
-.welcome-text h1 { color: white; font-size: 32px; margin-bottom: 8px; }
-.welcome-text p { color: rgba(255,255,255,.9); margin-bottom: 0; font-size: 15px; }
+.welcome-text h1 { color: white; font-size: 36px; margin-bottom: 10px; }
+.welcome-text p { color: rgba(255,255,255,.92); margin-bottom: 0; font-size: 17px; line-height: 1.6; }
 
 .progress-ring {
   position: relative;
-  width: 140px; height: 140px;
+  width: 152px; height: 152px;
   border-radius: 50%;
   background: conic-gradient(white calc(var(--percent) * 3.6deg), rgba(255,255,255,.25) 0);
   display: flex; align-items: center; justify-content: center;
@@ -70,14 +87,14 @@ h2 {
   z-index: 2;
 }
 .progress-ring-inner {
-  width: 112px; height: 112px;
+  width: 122px; height: 122px;
   border-radius: 50%;
   background: var(--background);
   display: flex; flex-direction: column;
   align-items: center; justify-content: center;
 }
-.progress-ring-inner .percent { font-size: 28px; font-weight: 700; color: white; line-height: 1; }
-.progress-ring-inner .label { font-size: 11px; color: var(--text-secondary); margin-top: 4px; }
+.progress-ring-inner .percent { font-size: 32px; font-weight: 700; color: white; line-height: 1; }
+.progress-ring-inner .label { font-size: 12px; color: var(--text-secondary); margin-top: 6px; text-align: center; }
 
 /* ===========================
    Quick Stats Row
@@ -115,8 +132,8 @@ h2 {
 .quick-stat-icon.pink { background: linear-gradient(135deg, var(--accent), var(--accent-light)); }
 .quick-stat-icon.green { background: linear-gradient(135deg, var(--success), #059669); }
 .quick-stat-icon.amber { background: linear-gradient(135deg, var(--warning), #D97706); }
-.quick-stat-info .value { font-size: 22px; font-weight: 700; color: var(--text-primary); line-height: 1.2; }
-.quick-stat-info .label { font-size: 12px; color: var(--text-secondary); }
+.quick-stat-info .value { font-size: 26px; font-weight: 700; color: var(--text-primary); line-height: 1.25; }
+.quick-stat-info .label { font-size: 14px; color: var(--text-secondary); margin-top: 2px; }
 
 /* ===========================
    Section Header (inline, left-aligned)
@@ -128,9 +145,9 @@ h2 {
   justify-content: space-between;
   margin-bottom: 24px;
 }
-.dash-section-title h2 { font-size: 24px; margin: 0; }
-.dash-section-title p { margin: 4px 0 0; font-size: 14px; color: var(--text-secondary); }
-.dash-section-title .badge { flex-shrink: 0; }
+.dash-section-title h2 { font-size: 26px; margin: 0; }
+.dash-section-title p { margin: 6px 0 0; font-size: 15px; color: var(--text-secondary); }
+.dash-section-title .badge { flex-shrink: 0; font-size: 13px; padding: 7px 14px; }
 
 /* ===========================
    Topic / Category Progress Lists
@@ -143,8 +160,8 @@ h2 {
   align-items: baseline;
   margin-bottom: 8px;
 }
-.progress-item-top .topic-name { font-size: 15px; font-weight: 600; color: var(--text-primary); }
-.progress-item-top .topic-count { font-size: 13px; color: var(--text-secondary); }
+.progress-item-top .topic-name { font-size: 16px; font-weight: 600; color: var(--text-primary); }
+.progress-item-top .topic-count { font-size: 15px; font-weight: 500; color: var(--text-secondary); }
 .progress-track {
   width: 100%; height: 8px;
   background-color: var(--border);
@@ -174,13 +191,13 @@ h2 {
 .aptitude-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
 .aptitude-card { text-align: center; padding: 28px 20px; }
 .aptitude-card .apt-score {
-  font-size: 32px; font-weight: 700;
+  font-size: 36px; font-weight: 700;
   background: linear-gradient(135deg, var(--primary), var(--accent));
   -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
-  margin-bottom: 4px;
+  margin-bottom: 6px;
 }
-.aptitude-card .apt-label { font-size: 14px; font-weight: 600; color: var(--text-primary); margin-bottom: 4px; }
-.aptitude-card .apt-meta { font-size: 12px; color: var(--text-tertiary); margin-bottom: 16px; }
+.aptitude-card .apt-label { font-size: 17px; font-weight: 600; color: var(--text-primary); margin-bottom: 6px; }
+.aptitude-card .apt-meta { font-size: 14px; color: var(--text-tertiary); margin-bottom: 16px; }
 .aptitude-card .progress-track { margin-top: 4px; }
 
 /* ===========================
@@ -207,11 +224,11 @@ h2 {
   flex-shrink: 0;
 }
 .resume-file-info { flex: 1; min-width: 0; }
-.resume-file-info .file-name { font-size: 14px; font-weight: 600; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.resume-file-info .file-meta { font-size: 12px; color: var(--text-secondary); }
+.resume-file-info .file-name { font-size: 16px; font-weight: 600; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.resume-file-info .file-meta { font-size: 14px; color: var(--text-secondary); margin-top: 2px; }
 .resume-actions { display: flex; gap: 12px; }
 .resume-actions .btn { flex: 1; }
-.resume-tip { font-size: 12px; color: var(--text-tertiary); margin: 0; }
+.resume-tip { font-size: 14px; color: var(--text-tertiary); margin: 0; }
 
 /* ===========================
    Recent Activity Feed
@@ -239,9 +256,9 @@ h2 {
 .activity-icon.green { background: linear-gradient(135deg, var(--success), #059669); }
 .activity-icon.purple { background: linear-gradient(135deg, var(--accent-tertiary), var(--accent)); }
 .activity-content { flex: 1; }
-.activity-content .activity-title { font-size: 14px; font-weight: 600; color: var(--text-primary); margin-bottom: 2px; }
-.activity-content .activity-desc { font-size: 13px; color: var(--text-secondary); margin-bottom: 4px; }
-.activity-content .activity-time { font-size: 12px; color: var(--text-tertiary); }
+.activity-content .activity-title { font-size: 16px; font-weight: 600; color: var(--text-primary); margin-bottom: 4px; }
+.activity-content .activity-desc { font-size: 14.5px; color: var(--text-secondary); margin-bottom: 4px; }
+.activity-content .activity-time { font-size: 13px; color: var(--text-tertiary); }
 
 /* ===========================
    Responsive
@@ -270,4 +287,102 @@ h2 {
   .progress-ring { width: 110px; height: 110px; }
   .progress-ring-inner { width: 88px; height: 88px; }
   .resume-actions { flex-direction: column; }
+}
+
+/* Live Dashboard Enhancements */
+.quick-stat-link {
+  text-decoration: none;
+  color: inherit;
+}
+.resume-notice {
+  font-size: 14px;
+  color: var(--success);
+  margin: -8px 0 0;
+  font-weight: 500;
+}
+.workspace-links-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+.workspace-mini-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 14px;
+  border-radius: var(--radius-sm);
+  background: rgba(99, 102, 241, 0.08);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 500;
+  transition: all var(--transition);
+}
+.workspace-mini-pill i { color: var(--primary-light); }
+.workspace-mini-pill:hover {
+  border-color: var(--primary);
+  color: var(--primary-light);
+  transform: translateY(-2px);
+}
+
+.dashboard-assessments-grid {
+  grid-template-columns: repeat(2, 1fr);
+}
+.assessment-summary-row {
+  display: flex;
+  gap: 28px;
+  margin-bottom: 14px;
+}
+.assessment-metric {
+  display: flex;
+  flex-direction: column;
+}
+.assessment-metric .metric-num {
+  font-size: 30px;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.2;
+}
+.assessment-metric .metric-lbl {
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+.assessment-latest {
+  font-size: 15px;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.dash-refresh-btn {
+  border: none;
+  cursor: pointer;
+  font-family: var(--font-family);
+}
+.activity-item-link {
+  text-decoration: none;
+  color: inherit;
+  transition: background-color var(--transition);
+  border-radius: 8px;
+  padding-left: 8px;
+  padding-right: 8px;
+}
+.activity-item-link:hover {
+  background: rgba(99, 102, 241, 0.06);
+}
+.activity-empty-state {
+  text-align: center;
+  padding: 20px 0 8px;
+}
+.activity-empty-links {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+@media (max-width: 768px) {
+  .dashboard-assessments-grid { grid-template-columns: 1fr; }
+  .workspace-links-grid { grid-template-columns: 1fr; }
 }

@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Navbar from '../components/Navbar';
+import { useAuth } from '../context/AuthContext';
 import '../styles/style.css';
 import '../styles/auth.css';
 
 // Sign Up page component
 export default function SignUp() {
   const navigate = useNavigate();
+  const { signUp } = useAuth();
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -21,6 +23,7 @@ export default function SignUp() {
     confirm: false,
     terms: false
   });
+  const [status, setStatus] = useState(null);
   const [submitted, setSubmitted] = useState(false);
 
   const handleSubmit = (e) => {
@@ -44,10 +47,17 @@ export default function SignUp() {
       return;
     }
 
+    const res = signUp({ fullName, email, password, remember: true });
+    if (!res.ok) {
+      setStatus({ type: 'error', message: res.error });
+      return;
+    }
+
     setSubmitted(true);
+    setStatus({ type: 'success', message: 'Account created successfully! Redirecting…' });
     setTimeout(() => {
-      navigate('/dashboard');
-    }, 1200);
+      navigate('/dashboard', { replace: true });
+    }, 650);
   };
 
   return (
@@ -68,10 +78,16 @@ export default function SignUp() {
                 <p>Start your placement preparation journey today</p>
               </div>
 
-              <div className={`auth-status success ${submitted ? 'show' : ''}`} id="authStatus">
-                <i className="fas fa-circle-check"></i>
-                <span>Account created successfully! Redirecting…</span>
-              </div>
+              {status && (
+                <div className={`auth-status ${status.type} show`} id="authStatus">
+                  <i
+                    className={`fas ${
+                      status.type === 'success' ? 'fa-circle-check' : 'fa-circle-exclamation'
+                    }`}
+                  ></i>
+                  <span>{status.message}</span>
+                </div>
+              )}
 
               <form className="auth-form" id="signupForm" noValidate onSubmit={handleSubmit}>
                 <div className={`form-group ${errors.name ? 'has-error' : ''}`} id="nameGroup">
@@ -152,36 +168,28 @@ export default function SignUp() {
                   <p className="form-error">Passwords do not match.</p>
                 </div>
 
-                <label className="auth-terms">
-                  <input
-                    type="checkbox"
-                    id="terms"
-                    checked={terms}
-                    onChange={(e) => setTerms(e.target.checked)}
-                    required
-                  />
-                  <span>
-                    I agree to the <a href="#!">Terms of Service</a> and <a href="#!">Privacy Policy</a>
-                  </span>
-                </label>
+                <div className={`form-group ${errors.terms ? 'has-error' : ''}`} style={{ marginBottom: '20px' }}>
+                  <label className="auth-terms" style={{ marginBottom: 0 }}>
+                    <input
+                      type="checkbox"
+                      id="terms"
+                      checked={terms}
+                      onChange={(e) => setTerms(e.target.checked)}
+                      required
+                    />
+                    <span>
+                      I agree to the Terms of Service and Privacy Policy
+                    </span>
+                  </label>
+                  <p className="form-error">Please accept the terms to continue.</p>
+                </div>
 
                 <button type="submit" className="btn btn-primary auth-submit" disabled={submitted}>
-                  Create Account
+                  {submitted ? 'Creating Account…' : 'Create Account'}
                 </button>
               </form>
 
-              <div className="auth-divider">or sign up with</div>
-
-              <div className="auth-social">
-                <button type="button" className="btn-social">
-                  <i className="fab fa-google"></i> Google
-                </button>
-                <button type="button" className="btn-social">
-                  <i className="fab fa-github"></i> GitHub
-                </button>
-              </div>
-
-              <p className="auth-footer-text">
+              <p className="auth-footer-text" style={{ marginTop: '20px' }}>
                 Already have an account? <Link to="/signin">Sign In</Link>
               </p>
             </div>

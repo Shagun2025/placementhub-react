@@ -2,12 +2,14 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
+import { useAuth } from '../context/AuthContext';
 import '../styles/style.css';
 import '../styles/home.css';
 
 // Home page component
 export default function Home() {
   const navigate = useNavigate();
+  const { isAuthenticated } = useAuth();
   const [openFaq, setOpenFaq] = useState(null);
   const [counts, setCounts] = useState({ problems: 0, quizzes: 0, experiences: 0, success: 0 });
   const [hasAnimated, setHasAnimated] = useState(false);
@@ -69,7 +71,7 @@ export default function Home() {
 
       <main>
         {/* Hero Section */}
-        <section class="hero-section">
+        <section className="hero-section">
           <div className="hero-content">
             <div className="hero-text">
               <h1>Ace Your Campus Placements with Confidence</h1>
@@ -77,8 +79,11 @@ export default function Home() {
                 Prepare smarter with coding practice, aptitude quizzes, interview experiences, and progress tracking—all in one platform.
               </p>
               <div className="hero-buttons">
-                <button className="btn-hero-primary" onClick={() => navigate('/dsa')}>
-                  Get Started
+                <button
+                  className="btn-hero-primary"
+                  onClick={() => navigate(isAuthenticated ? '/dashboard' : '/signin')}
+                >
+                  {isAuthenticated ? 'Go to Dashboard' : 'Get Started'}
                 </button>
                 <button
                   className="btn-hero-secondary"
@@ -90,9 +95,6 @@ export default function Home() {
                   Explore Features
                 </button>
               </div>
-            </div>
-            <div className="hero-illustration">
-              <i className="fas fa-graduation-cap"></i>
             </div>
           </div>
         </section>

@@ -1,4 +1,7 @@
 import React, { useEffect } from 'react';
+import Navbar from '../components/Navbar';
+import Footer from '../components/Footer';
+import '../styles/style.css';
 import '../styles/quiz.css';
 
 // Quiz / Mock Tests page component
@@ -449,6 +452,26 @@ function finishQuiz(reason){
   result.classList.remove("hidden");
   const results = getResults();
   const used = totalTime - timeLeft;
+  try {
+    const rawHistory = localStorage.getItem("placementhub_quiz_history");
+    const parsedHistory = rawHistory ? JSON.parse(rawHistory) : [];
+    const quizHistory = Array.isArray(parsedHistory) ? parsedHistory : [];
+    quizHistory.push({
+      id: `quiz_${Date.now()}`,
+      subject,
+      label: attemptLabel || subject,
+      correct: results.correct,
+      wrong: results.wrong,
+      unanswered: results.unanswered,
+      total: questions.length,
+      percent: results.percent,
+      timeUsed: used,
+      completedAt: new Date().toISOString()
+    });
+    localStorage.setItem("placementhub_quiz_history", JSON.stringify(quizHistory));
+  } catch (e) {
+    console.warn("Could not save quiz history.", e);
+  }
   $("score").textContent = `${results.correct} / ${questions.length}`;
   $("percentage").textContent = `${results.percent}%`;
   $("correctCount").textContent = results.correct;
@@ -630,16 +653,6 @@ $("restartBtn").addEventListener("click", () => startQuiz());
 $("reviewBtn").addEventListener("click", () => { makeReview(); $("reviewBox").classList.remove("hidden"); });
 $("closeReview").addEventListener("click", () => $("reviewBox").classList.add("hidden"));
 $("reviewBox").addEventListener("click", event => { if(event.target === $("reviewBox")) $("reviewBox").classList.add("hidden"); });
-$("themeBtn").addEventListener("click", () => {
-  document.body.classList.toggle("light-theme");
-  const light = document.body.classList.contains("light-theme");
-  $("themeBtn").textContent = light ? "☀" : "☾";
-  localStorage.setItem("placementhubTheme", light ? "light" : "dark");
-});
-$("menuBtn").addEventListener("click", () => {
-  const nav = document.querySelector(".nav-links");
-  nav.style.display = nav.style.display === "flex" ? "none" : "flex";
-});
 
 document.addEventListener("keydown", event => {
   if(quiz.classList.contains("hidden") || !modal.classList.contains("hidden") || !resumeModal.classList.contains("hidden") || !$("reviewBox").classList.contains("hidden")) return;
@@ -651,8 +664,6 @@ document.addEventListener("keydown", event => {
   if(event.key === "Enter"){ event.preventDefault(); moveQuestion(1, true); }
 });
 
-const savedTheme = localStorage.getItem("placementhubTheme");
-if(savedTheme === "light"){ document.body.classList.add("light-theme"); $("themeBtn").textContent = "☀"; }
 renderMockCards("Java");
 showResumePrompt();
 
@@ -668,28 +679,7 @@ showResumePrompt();
 
   return (
     <div className="quiz-page-root">
-      
-
-<header className="navbar">
-    <a href="index.html" className="logo">Placement<span>Hub</span></a>
-
-    <nav className="nav-links">
-        <a href="index.html">Home</a>
-        <a href="dashboard.html">Dashboard</a>
-        <a href="dsa.html">DSA</a>
-        <a href="quiz.html" className="active">Mock Tests</a>
-        <a href="aptitude.html">Aptitude</a>
-        <a href="experience.html">Experience</a>
-    </nav>
-
-    <div className="nav-actions">
-        <button className="theme-btn" id="themeBtn" aria-label="Toggle theme">☾</button>
-        <a href="signin.html" className="signin-btn">Sign In</a>
-        <a href="signup.html" className="primary-btn">Sign Up</a>
-    </div>
-
-    <button className="menu-btn" id="menuBtn">☰</button>
-</header>
+      <Navbar />
 
 <main>
     <section className="page-head">
@@ -897,25 +887,7 @@ showResumePrompt();
 <div className="toast hidden" id="toast">Test completed!</div>
 <div id="confetti" className="confetti" aria-hidden="true"></div>
 
-<footer className="footer">
-    <div>
-        <h3>PlacementHub</h3>
-        <p>Simple, focused placement practice.</p>
-    </div>
-    <div>
-        <h4>Quick Links</h4>
-        <a href="index.html">Home</a>
-        <a href="dashboard.html">Dashboard</a>
-        <a href="dsa.html">DSA</a>
-    </div>
-    <div>
-        <h4>Practice</h4>
-        <a href="quiz.html">Mock Tests</a>
-        <a href="aptitude.html">Aptitude</a>
-        <a href="experience.html">Interviews</a>
-    </div>
-</footer>
-
+<Footer />
 
     </div>
   );

@@ -1,32 +1,127 @@
-import React, { useState, useRef } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
+import { useAuth } from '../context/AuthContext';
+import { AUTH_STORAGE_EVENT } from '../utils/authStore';
+import {
+  DASHBOARD_UPDATE_EVENT,
+  getDashboardSnapshot,
+  saveResumeData
+} from '../utils/dashboardStore';
+import { DSA_STORAGE_EVENT } from '../utils/savedProblems';
 import '../styles/style.css';
 import '../styles/dashboard.css';
 
 // Dashboard page component
 export default function Dashboard() {
   const fileInputRef = useRef(null);
-  const [resumeData, setResumeData] = useState({
-    name: 'Aman_Resume_2026.pdf',
-    meta: 'Uploaded on 2 Aug 2026 · 412 KB'
-  });
+  const { user } = useAuth();
+  const [snapshot, setSnapshot] = useState(() => getDashboardSnapshot());
+  const [resumeNotice, setResumeNotice] = useState('');
+
+  const refreshDashboard = useCallback(() => {
+    setSnapshot(getDashboardSnapshot());
+  }, []);
+
+  useEffect(() => {
+    refreshDashboard();
+    window.addEventListener(DSA_STORAGE_EVENT, refreshDashboard);
+    window.addEventListener(AUTH_STORAGE_EVENT, refreshDashboard);
+    window.addEventListener(DASHBOARD_UPDATE_EVENT, refreshDashboard);
+    window.addEventListener('storage', refreshDashboard);
+    window.addEventListener('focus', refreshDashboard);
+    return () => {
+      window.removeEventListener(DSA_STORAGE_EVENT, refreshDashboard);
+      window.removeEventListener(AUTH_STORAGE_EVENT, refreshDashboard);
+      window.removeEventListener(DASHBOARD_UPDATE_EVENT, refreshDashboard);
+      window.removeEventListener('storage', refreshDashboard);
+      window.removeEventListener('focus', refreshDashboard);
+    };
+  }, [refreshDashboard]);
 
   const handleResumeReplace = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const sizeKB = Math.round(file.size / 1024);
+
+    const sizeKB = Math.max(1, Math.round(file.size / 1024));
     const today = new Date().toLocaleDateString('en-GB', {
       day: 'numeric',
       month: 'short',
       year: 'numeric'
     });
-    setResumeData({
-      name: file.name,
-      meta: `Uploaded on ${today} · ${sizeKB} KB`
-    });
+
+    const persist = (dataUrl = '') => {
+      saveResumeData({
+        name: file.name,
+        sizeKB,
+        uploadedAt: today,
+        updatedAt: new Date().toISOString(),
+        status: 'Uploaded',
+        dataUrl
+      });
+      refreshDashboard();
+      setResumeNotice(`Uploaded ${file.name} (${sizeKB} KB)`);
+      setTimeout(() => setResumeNotice(''), 3000);
+    };
+
+    if (file.size <= 1.5 * 1024 * 1024) {
+      const reader = new FileReader();
+      reader.onload = () => persist(typeof reader.result === 'string' ? reader.result : '');
+      reader.onerror = () => persist('');
+      reader.readAsDataURL(file);
+    } else {
+      persist('');
+    }
   };
+
+  const handleResumeDownload = () => {
+    const resume = snapshot.resume;
+    if (!resume) {
+      setResumeNotice('Upload a resume first to download it.');
+      setTimeout(() => setResumeNotice(''), 2500);
+      return;
+    }
+
+    if (resume.dataUrl) {
+      const a = document.createElement('a');
+      a.href = resume.dataUrl;
+      a.download = resume.name;
+      a.click();
+      return;
+    }
+
+    // Fallback for pre-seeded demo resume metadata or oversized file
+    const summaryText = [
+      `PlacementHub Resume Record`,
+      `Candidate: ${user?.fullName || 'Student'} (${user?.email || ''})`,
+      `File: ${resume.name}`,
+      `Uploaded: ${resume.uploadedAt} (${resume.sizeKB} KB)`,
+      `Status: ${resume.status || 'Under Review'}`,
+      ``,
+      `Tip: Click "Replace" on your Dashboard to upload a local PDF/DOCX up to 1.5 MB for direct file download.`
+    ].join('\n');
+    const blob = new Blob([summaryText], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${resume.name.replace(/\.[^.]+$/, '')}_info.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const firstName = user?.fullName?.split(/\s+/)[0] || 'Student';
+  const {
+    overallProgress,
+    currentStreak,
+    dsa,
+    aptitude,
+    mockInterview,
+    quiz,
+    resources,
+    resume,
+    recentActivities
+  } = snapshot;
 
   return (
     <div className="dashboard-page-root">
@@ -38,52 +133,62 @@ export default function Dashboard() {
           <section className="section" style={{ paddingBottom: 0 }}>
             <div className="welcome-banner">
               <div className="welcome-text">
-                <p className="eyebrow">Welcome back</p>
-                <h1>Hey Aman, let's keep the streak going! 🚀</h1>
-                <p>You've solved 8 problems this week. Stay consistent — placement season waits for no one.</p>
+                <p className="eyebrow">
+                  Welcome back · {user?.email || 'Student Workspace'}
+                </p>
+                <h1>Hey {firstName}, let&apos;s keep the streak going! 🚀</h1>
+                <p>
+                  You&apos;ve solved <strong>{dsa.completedCount}</strong> of {dsa.totalCount} DSA problems,{' '}
+                  <strong>{aptitude.solvedCount}</strong> aptitude questions, and completed{' '}
+                  <strong>{mockInterview.count + quiz.count}</strong> mock sessions.
+                </p>
               </div>
-              <div className="progress-ring" style={{ '--percent': 64 }}>
+              <div className="progress-ring" style={{ '--percent': overallProgress }}>
                 <div className="progress-ring-inner">
-                  <span className="percent">64%</span>
+                  <span className="percent">{overallProgress}%</span>
                   <span className="label">Overall Progress</span>
                 </div>
               </div>
             </div>
 
-            {/* Quick Stats */}
+            {/* Quick Stats (Live & Linked to Pages) */}
             <div className="quick-stats-grid">
-              <div className="quick-stat-card">
+              <Link to="/dsa" className="quick-stat-card quick-stat-link">
                 <div className="quick-stat-icon blue"><i className="fas fa-code"></i></div>
                 <div className="quick-stat-info">
-                  <div className="value">128 / 500</div>
-                  <div className="label">Problems Solved</div>
+                  <div className="value">{dsa.completedCount} / {dsa.totalCount}</div>
+                  <div className="label">DSA Problems Solved</div>
                 </div>
-              </div>
-              <div className="quick-stat-card">
+              </Link>
+              <Link to="/aptitude" className="quick-stat-card quick-stat-link">
                 <div className="quick-stat-icon pink"><i className="fas fa-calculator"></i></div>
                 <div className="quick-stat-info">
-                  <div className="value">78%</div>
-                  <div className="label">Avg. Aptitude Score</div>
+                  <div className="value">{aptitude.pct}%</div>
+                  <div className="label">Aptitude ({aptitude.solvedCount}/{aptitude.totalCount})</div>
                 </div>
-              </div>
-              <div className="quick-stat-card">
-                <div className="quick-stat-icon green"><i className="fas fa-file-pdf"></i></div>
+              </Link>
+              <Link to="/mock-interview" className="quick-stat-card quick-stat-link">
+                <div className="quick-stat-icon green"><i className="fas fa-robot"></i></div>
                 <div className="quick-stat-info">
-                  <div className="value">Under Review</div>
-                  <div className="label">Resume Status</div>
+                  <div className="value">
+                    {mockInterview.avgScore !== null ? `${mockInterview.avgScore}/10` : `${quiz.count} Quizzes`}
+                  </div>
+                  <div className="label">
+                    {mockInterview.count} AI Mock · {quiz.count} Quiz
+                  </div>
                 </div>
-              </div>
-              <div className="quick-stat-card">
+              </Link>
+              <Link to="/progress" className="quick-stat-card quick-stat-link">
                 <div className="quick-stat-icon amber"><i className="fas fa-fire"></i></div>
                 <div className="quick-stat-info">
-                  <div className="value">12 Days</div>
+                  <div className="value">{currentStreak} {currentStreak === 1 ? 'Day' : 'Days'}</div>
                   <div className="label">Current Streak</div>
                 </div>
-              </div>
+              </Link>
             </div>
           </section>
 
-          {/* DSA Progress + Resume */}
+          {/* DSA Progress + Resume & Workspace Summary */}
           <section className="section">
             <div className="dashboard-grid-2">
               {/* DSA Progress */}
@@ -91,66 +196,46 @@ export default function Dashboard() {
                 <div className="dash-section-title">
                   <div>
                     <h2>DSA Progress</h2>
-                    <p>Topic-wise breakdown of problems solved</p>
+                    <p>Live track-wise breakdown from your DSA Sheet ({dsa.completedCount}/{dsa.totalCount})</p>
                   </div>
-                  <Link to="/dsa" className="badge badge-primary">View All</Link>
+                  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                    <Link to="/progress" className="badge badge-success">Analytics</Link>
+                    <Link to="/dsa" className="badge badge-primary">Open Sheet</Link>
+                  </div>
                 </div>
                 <div className="progress-list">
-                  <div className="progress-item difficulty-easy">
-                    <div className="progress-item-top">
-                      <span className="topic-name">Arrays &amp; Strings</span>
-                      <span className="topic-count">34 / 60</span>
+                  {dsa.tracks.map((track) => (
+                    <div key={track.id} className={`progress-item ${track.difficultyClass}`}>
+                      <div className="progress-item-top">
+                        <span className="topic-name">{track.label}</span>
+                        <span className="topic-count">{track.solved} / {track.total}</span>
+                      </div>
+                      <div className="progress-track">
+                        <div className="progress-fill-bar" style={{ width: `${track.pct}%` }}></div>
+                      </div>
                     </div>
-                    <div className="progress-track"><div className="progress-fill-bar" style={{ width: '57%' }}></div></div>
-                  </div>
-                  <div className="progress-item difficulty-easy">
-                    <div className="progress-item-top">
-                      <span className="topic-name">Linked List</span>
-                      <span className="topic-count">18 / 30</span>
-                    </div>
-                    <div className="progress-track"><div className="progress-fill-bar" style={{ width: '60%' }}></div></div>
-                  </div>
-                  <div className="progress-item difficulty-medium">
-                    <div className="progress-item-top">
-                      <span className="topic-name">Trees &amp; Graphs</span>
-                      <span className="topic-count">22 / 70</span>
-                    </div>
-                    <div className="progress-track"><div className="progress-fill-bar" style={{ width: '31%' }}></div></div>
-                  </div>
-                  <div className="progress-item difficulty-medium">
-                    <div className="progress-item-top">
-                      <span className="topic-name">Sorting &amp; Searching</span>
-                      <span className="topic-count">28 / 40</span>
-                    </div>
-                    <div className="progress-track"><div className="progress-fill-bar" style={{ width: '70%' }}></div></div>
-                  </div>
-                  <div className="progress-item difficulty-hard">
-                    <div className="progress-item-top">
-                      <span className="topic-name">Dynamic Programming</span>
-                      <span className="topic-count">14 / 60</span>
-                    </div>
-                    <div className="progress-track"><div className="progress-fill-bar" style={{ width: '23%' }}></div></div>
-                  </div>
-                  <div className="progress-item difficulty-hard">
-                    <div className="progress-item-top">
-                      <span className="topic-name">Graph Algorithms</span>
-                      <span className="topic-count">12 / 50</span>
-                    </div>
-                    <div className="progress-track"><div className="progress-fill-bar" style={{ width: '24%' }}></div></div>
-                  </div>
+                  ))}
                 </div>
               </div>
 
-              {/* Resume Card */}
+              {/* Resume Card + Cross-Page Shortcuts */}
               <div className="card resume-card">
-                <h3>Resume</h3>
+                <h3>Resume &amp; Saved Workspace</h3>
                 <div className="resume-file-row">
                   <div className="resume-file-icon"><i className="fas fa-file-pdf"></i></div>
                   <div className="resume-file-info">
-                    <div className="file-name" id="resumeFileName">{resumeData.name}</div>
-                    <div className="file-meta" id="resumeFileMeta">{resumeData.meta}</div>
+                    <div className="file-name" id="resumeFileName">
+                      {resume ? resume.name : 'No resume uploaded yet'}
+                    </div>
+                    <div className="file-meta" id="resumeFileMeta">
+                      {resume
+                        ? `Uploaded on ${resume.uploadedAt} · ${resume.sizeKB} KB`
+                        : 'Upload a PDF or DOCX to keep it ready for placements'}
+                    </div>
                   </div>
-                  <span className="badge badge-warning">Under Review</span>
+                  <span className={`badge ${resume ? 'badge-warning' : 'badge-primary'}`}>
+                    {resume ? resume.status : 'Pending'}
+                  </span>
                 </div>
                 <div className="resume-actions">
                   <button
@@ -158,12 +243,13 @@ export default function Dashboard() {
                     id="replaceResumeBtn"
                     onClick={() => fileInputRef.current?.click()}
                   >
-                    <i className="fas fa-arrow-up-from-bracket"></i> Replace
+                    <i className="fas fa-arrow-up-from-bracket"></i> {resume ? 'Replace' : 'Upload'}
                   </button>
-                  <button className="btn btn-primary btn-sm" onClick={() => alert('Downloading resume...')}>
+                  <button className="btn btn-primary btn-sm" onClick={handleResumeDownload}>
                     <i className="fas fa-download"></i> Download
                   </button>
                 </div>
+                {resumeNotice && <p className="resume-notice">{resumeNotice}</p>}
                 <input
                   type="file"
                   ref={fileInputRef}
@@ -172,7 +258,26 @@ export default function Dashboard() {
                   style={{ display: 'none' }}
                   onChange={handleResumeReplace}
                 />
-                <p className="resume-tip">PDF or DOCX, up to 5MB. Reviewers usually respond within 2-3 days.</p>
+                <p className="resume-tip">PDF or DOCX, saved locally in your account workspace.</p>
+
+                <div className="workspace-links-grid">
+                  <Link to="/saved" className="workspace-mini-pill">
+                    <i className="fas fa-bookmark"></i>
+                    <span>{dsa.savedCount} Saved DSA</span>
+                  </Link>
+                  <Link to="/notes" className="workspace-mini-pill">
+                    <i className="fas fa-book"></i>
+                    <span>{resources.downloadedNotesCount} Notes PDF</span>
+                  </Link>
+                  <Link to="/experience" className="workspace-mini-pill">
+                    <i className="fas fa-comments"></i>
+                    <span>{resources.savedExperiencesCount} Saved Exp</span>
+                  </Link>
+                  <Link to="/share-experience" className="workspace-mini-pill">
+                    <i className="fas fa-pen-to-square"></i>
+                    <span>{resources.sharedExperiencesCount} Shared</span>
+                  </Link>
+                </div>
               </div>
             </div>
           </section>
@@ -183,29 +288,86 @@ export default function Dashboard() {
               <div className="dash-section-title">
                 <div>
                   <h2>Aptitude Progress</h2>
-                  <p>Your performance across aptitude categories</p>
+                  <p>
+                    Synced from Aptitude Practice ({aptitude.solvedCount} / {aptitude.totalCount} solved
+                    {aptitude.mistakesCount > 0 ? ` · ${aptitude.mistakesCount} to retry` : ''})
+                  </p>
                 </div>
                 <Link to="/aptitude" className="badge badge-primary">Practice More</Link>
               </div>
               <div className="aptitude-grid">
-                <div className="aptitude-card">
-                  <div className="apt-score">82%</div>
-                  <div className="apt-label">Quantitative</div>
-                  <div className="apt-meta">Last attempt: 3 days ago</div>
-                  <div className="progress-track"><div className="progress-fill-bar" style={{ width: '82%' }}></div></div>
+                {aptitude.subjects.map((sub) => (
+                  <div key={sub.id} className="aptitude-card">
+                    <div className="apt-score">{sub.pct}%</div>
+                    <div className="apt-label">{sub.label}</div>
+                    <div className="apt-meta">
+                      {sub.solved} / {sub.total} questions solved
+                      {sub.mistakes > 0 ? ` · ${sub.mistakes} mistakes` : ''}
+                    </div>
+                    <div className="progress-track">
+                      <div className="progress-fill-bar" style={{ width: `${sub.pct}%` }}></div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* Mock Interview & Quiz Summary */}
+          <section className="section" style={{ paddingTop: 0 }}>
+            <div className="dashboard-grid-2 dashboard-assessments-grid">
+              <div className="card">
+                <div className="dash-section-title">
+                  <div>
+                    <h2>AI Mock Interviews</h2>
+                    <p>Synced from your AI Mock Interview sessions</p>
+                  </div>
+                  <Link to="/mock-interview" className="badge badge-primary">Start Session</Link>
                 </div>
-                <div className="aptitude-card">
-                  <div className="apt-score">75%</div>
-                  <div className="apt-label">Logical Reasoning</div>
-                  <div className="apt-meta">Last attempt: 5 days ago</div>
-                  <div className="progress-track"><div className="progress-fill-bar" style={{ width: '75%' }}></div></div>
+                <div className="assessment-summary-row">
+                  <div className="assessment-metric">
+                    <span className="metric-num">{mockInterview.count}</span>
+                    <span className="metric-lbl">Sessions Completed</span>
+                  </div>
+                  <div className="assessment-metric">
+                    <span className="metric-num">
+                      {mockInterview.avgScore !== null ? `${mockInterview.avgScore}/10` : '—'}
+                    </span>
+                    <span className="metric-lbl">Average Score</span>
+                  </div>
                 </div>
-                <div className="aptitude-card">
-                  <div className="apt-score">68%</div>
-                  <div className="apt-label">Verbal Ability</div>
-                  <div className="apt-meta">Last attempt: 1 week ago</div>
-                  <div className="progress-track"><div className="progress-fill-bar" style={{ width: '68%' }}></div></div>
+                <p className="assessment-latest">
+                  {mockInterview.latest
+                    ? `Latest: ${mockInterview.latest.problemName} (${mockInterview.latest.score}/10 · ${mockInterview.latest.date})`
+                    : 'No AI mock interviews completed yet. Pick a DSA problem and practice!'}
+                </p>
+              </div>
+
+              <div className="card">
+                <div className="dash-section-title">
+                  <div>
+                    <h2>Timed Mock Quizzes</h2>
+                    <p>Synced from your Mock Tests &amp; Quizzes</p>
+                  </div>
+                  <Link to="/quiz" className="badge badge-primary">Take Quiz</Link>
                 </div>
+                <div className="assessment-summary-row">
+                  <div className="assessment-metric">
+                    <span className="metric-num">{quiz.count}</span>
+                    <span className="metric-lbl">Quizzes Completed</span>
+                  </div>
+                  <div className="assessment-metric">
+                    <span className="metric-num">
+                      {quiz.avgPercent !== null ? `${quiz.avgPercent}%` : '—'}
+                    </span>
+                    <span className="metric-lbl">Average Score</span>
+                  </div>
+                </div>
+                <p className="assessment-latest">
+                  {quiz.latest
+                    ? `Latest: ${quiz.latest.label} (${quiz.latest.correct}/${quiz.latest.total} · ${quiz.latest.percent}%)`
+                    : 'No mock quizzes completed yet. Take a timed test in Java, DSA, OS, Web, or Aptitude!'}
+                </p>
               </div>
             </div>
           </section>
@@ -216,51 +378,38 @@ export default function Dashboard() {
               <div className="dash-section-title">
                 <div>
                   <h2>Recent Activity</h2>
-                  <p>Your latest actions on PlacementHub</p>
+                  <p>Real-time log of your actions across PlacementHub</p>
                 </div>
+                <button type="button" className="badge badge-primary dash-refresh-btn" onClick={refreshDashboard}>
+                  <i className="fas fa-sync"></i> Refresh
+                </button>
               </div>
-              <div className="activity-list">
-                <div className="activity-item">
-                  <div className="activity-icon blue"><i className="fas fa-code"></i></div>
-                  <div className="activity-content">
-                    <div className="activity-title">Solved "Merge Intervals"</div>
-                    <div className="activity-desc">Arrays &amp; Strings · Medium difficulty</div>
-                    <div className="activity-time">Today, 10:24 AM</div>
+
+              {recentActivities.length === 0 ? (
+                <div className="activity-empty-state">
+                  <p>No activity recorded yet for this account.</p>
+                  <div className="activity-empty-links">
+                    <Link to="/dsa" className="btn btn-primary btn-sm">Solve a DSA Problem</Link>
+                    <Link to="/aptitude" className="btn btn-secondary btn-sm">Practice Aptitude</Link>
+                    <Link to="/quiz" className="btn btn-secondary btn-sm">Take a Quiz</Link>
                   </div>
                 </div>
-                <div className="activity-item">
-                  <div className="activity-icon purple"><i className="fas fa-calculator"></i></div>
-                  <div className="activity-content">
-                    <div className="activity-title">Completed Quantitative Aptitude quiz</div>
-                    <div className="activity-desc">Scored 82% · 25 questions</div>
-                    <div className="activity-time">3 days ago</div>
-                  </div>
+              ) : (
+                <div className="activity-list">
+                  {recentActivities.map((item) => (
+                    <Link key={item.id} to={item.to} className="activity-item activity-item-link">
+                      <div className={`activity-icon ${item.tone}`}>
+                        <i className={item.icon}></i>
+                      </div>
+                      <div className="activity-content">
+                        <div className="activity-title">{item.title}</div>
+                        <div className="activity-desc">{item.desc}</div>
+                        <div className="activity-time">{item.time}</div>
+                      </div>
+                    </Link>
+                  ))}
                 </div>
-                <div className="activity-item">
-                  <div className="activity-icon green"><i className="fas fa-file-pdf"></i></div>
-                  <div className="activity-content">
-                    <div className="activity-title">Uploaded Aman_Resume_2026.pdf</div>
-                    <div className="activity-desc">Submitted for community review</div>
-                    <div className="activity-time">2 Aug 2026</div>
-                  </div>
-                </div>
-                <div className="activity-item">
-                  <div className="activity-icon amber"><i className="fas fa-comments"></i></div>
-                  <div className="activity-content">
-                    <div className="activity-title">Read Google SDE interview experience</div>
-                    <div className="activity-desc">Shared by a final-year CS student</div>
-                    <div className="activity-time">4 days ago</div>
-                  </div>
-                </div>
-                <div className="activity-item">
-                  <div className="activity-icon blue"><i className="fas fa-code"></i></div>
-                  <div className="activity-content">
-                    <div className="activity-title">Solved "Binary Tree Level Order Traversal"</div>
-                    <div className="activity-desc">Trees &amp; Graphs · Medium difficulty</div>
-                    <div className="activity-time">5 days ago</div>
-                  </div>
-                </div>
-              </div>
+              )}
             </div>
           </section>
         </div>
