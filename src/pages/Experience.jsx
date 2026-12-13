@@ -3,10 +3,16 @@ import { Link, useLocation } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import ExperienceCard from '../components/ExperienceCard';
+import {
+  ReadingProgressBar,
+  ScrollToTopFab,
+  ToastBanner
+} from '../components/PageEnhancements';
 import ExperienceStore, { writeAll } from '../utils/experienceStore';
 import { EXPERIENCE_COMPANIES } from '../data/experienceData';
 import '../styles/style.css';
 import '../styles/experience.css';
+import '../styles/pageEnhancements.css';
 
 const CATEGORIES = ['All', 'Product', 'Service', 'Finance', 'Startup'];
 const SAVED_STORAGE_KEY = 'placementhub_exp_saved_v1';
@@ -118,6 +124,21 @@ export default function Experience() {
 
   const [modalData, setModalData] = useState(null); // { experience, companyName }
   const [editingExp, setEditingExp] = useState(null); // form state when editing own submission
+  const [toastMsg, setToastMsg] = useState('');
+  const toastTimerRef = useRef(null);
+  const touchStartRef = useRef(null);
+
+  const showToast = (msg) => {
+    setToastMsg(msg);
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => setToastMsg(''), 2200);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    };
+  }, []);
 
   const submittedCompanyId = new URLSearchParams(location.search).get('submitted');
   const submittedCompany = submittedCompanyId
@@ -153,15 +174,19 @@ export default function Experience() {
   }, [modalData, editingExp]);
 
   const toggleSaved = (expId) => {
+    const exists = savedIds.includes(expId);
     setSavedIds((prev) =>
       prev.includes(expId) ? prev.filter((id) => id !== expId) : [...prev, expId]
     );
+    showToast(exists ? 'Removed from Saved' : 'Experience saved');
   };
 
   const toggleHelpful = (expId) => {
+    const exists = helpfulIds.includes(expId);
     setHelpfulIds((prev) =>
       prev.includes(expId) ? prev.filter((id) => id !== expId) : [...prev, expId]
     );
+    showToast(exists ? 'Helpful vote removed' : 'Marked as helpful');
   };
 
   // Combine static and user experiences per company
@@ -301,6 +326,7 @@ export default function Experience() {
     if (window.confirm('Remove this experience from your browser?')) {
       ExperienceStore.remove(id);
       setUserExperiences(ExperienceStore.getAll());
+      showToast('Submission removed');
     }
   };
 
@@ -348,6 +374,30 @@ export default function Experience() {
     writeAll(updated);
     setUserExperiences(ExperienceStore.getAll());
     setEditingExp(null);
+    showToast('Submission updated');
+  };
+
+  const handlePanelTouchStart = (e) => {
+    const t = e.touches?.[0];
+    if (t) touchStartRef.current = { x: t.clientX, y: t.clientY };
+  };
+
+  const handlePanelTouchEnd = (e) => {
+    const start = touchStartRef.current;
+    const t = e.changedTouches?.[0];
+    touchStartRef.current = null;
+    if (!start || !t || filteredCompanies.length <= 1) return;
+    const dx = t.clientX - start.x;
+    const dy = t.clientY - start.y;
+    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+    const idx = filteredCompanies.findIndex((c) => c.id === selectedCompany);
+    if (idx === -1) return;
+    if (dx < 0 && idx < filteredCompanies.length - 1) {
+      setSelectedCompany(filteredCompanies[idx + 1].id);
+    }
+    if (dx > 0 && idx > 0) {
+      setSelectedCompany(filteredCompanies[idx - 1].id);
+    }
   };
 
   const compareCompanyA = companiesWithAll.find((c) => c.id === compareA);
@@ -355,6 +405,7 @@ export default function Experience() {
 
   return (
     <div className="experience-page-root">
+      <ReadingProgressBar />
       <Navbar />
       <main>
         <section className="page-banner">
@@ -678,7 +729,11 @@ export default function Experience() {
                       })}
                     </ul>
 
-                    <div className="company-panels">
+                    <div
+                      className="company-panels"
+                      onTouchStart={handlePanelTouchStart}
+                      onTouchEnd={handlePanelTouchEnd}
+                    >
                       {filteredCompanies.map((company) => (
                         <article
                           key={company.id}
@@ -931,6 +986,8 @@ export default function Experience() {
       )}
 
       <Footer />
+      <ScrollToTopFab />
+      <ToastBanner message={toastMsg} />
     </div>
   );
 }

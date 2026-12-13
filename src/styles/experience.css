@@ -1388,3 +1388,28 @@
     grid-template-columns: 1fr;
   }
 }
+
+
+/* Phase 6: Mobile Swipeable Company Cards */
+
+@media (max-width: 768px) {
+  .experience-page-root .company-grid {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 10px;
+    padding-bottom: 6px;
+  }
+
+  .experience-page-root .company-grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .experience-page-root .company-grid li {
+    flex: 0 0 148px;
+    scroll-snap-align: start;
+  }
+}

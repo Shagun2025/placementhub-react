@@ -3,9 +3,15 @@ import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import TopicItem from '../components/TopicItem';
 import QuestionItem from '../components/QuestionItem';
+import {
+  ReadingProgressBar,
+  ScrollToTopFab,
+  ToastBanner
+} from '../components/PageEnhancements';
 import { APTITUDE_SUBJECTS } from '../data/aptitudeData';
 import '../styles/style.css';
 import '../styles/aptitude.css';
+import '../styles/pageEnhancements.css';
 
 const STORAGE_KEY = 'placementhub_aptitude_v1';
 const QOTD_STORAGE_KEY = 'placementhub_aptitude_qotd_v1';
@@ -123,6 +129,7 @@ export default function Aptitude() {
   const [qotdState, setQotdState] = useState(loadQotdState);
   const [showMistakes, setShowMistakes] = useState(false);
   const [copiedFormulaId, setCopiedFormulaId] = useState(null);
+  const [toastMsg, setToastMsg] = useState('');
 
   // Flashcard state
   const [flashIndex, setFlashIndex] = useState(0);
@@ -131,6 +138,14 @@ export default function Aptitude() {
 
   const topicRefs = useRef({});
   const copyTimerRef = useRef(null);
+  const toastTimerRef = useRef(null);
+  const touchStartRef = useRef(null);
+
+  const showToast = (msg) => {
+    setToastMsg(msg);
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => setToastMsg(''), 2200);
+  };
 
   useEffect(() => {
     saveProgress(progress);
@@ -143,6 +158,7 @@ export default function Aptitude() {
   useEffect(() => {
     return () => {
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     };
   }, []);
 
@@ -154,11 +170,19 @@ export default function Aptitude() {
   }, [activeTab]);
 
   const toggleListItem = (key, id) => {
+    const exists = progress[key].includes(id);
     setProgress((prev) => {
       const list = prev[key];
       const next = list.includes(id) ? list.filter((item) => item !== id) : [...list, id];
       return { ...prev, [key]: next };
     });
+    if (key === 'doneIds') showToast(exists ? 'Marked as not done' : 'Question marked done');
+    if (key === 'bookmarkedQuestions') {
+      showToast(exists ? 'Removed from Saved' : 'Question saved');
+    }
+    if (key === 'bookmarkedFormulas') {
+      showToast(exists ? 'Formula removed from Saved' : 'Formula saved');
+    }
   };
 
   const handleAttempt = (questionId, isCorrect) => {
@@ -187,6 +211,7 @@ export default function Aptitude() {
         await navigator.clipboard.writeText(formulaText);
       }
       setCopiedFormulaId(formulaId);
+      showToast('Formula copied to clipboard');
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
       copyTimerRef.current = setTimeout(() => setCopiedFormulaId(null), 1800);
     } catch {
@@ -334,8 +359,29 @@ export default function Aptitude() {
   const totalSaved = savedQuestions.length + savedFormulas.length;
   const activeFlashcard = subjectFlashcards[flashIndex] || null;
 
+  const tabOrder = [...APTITUDE_SUBJECTS.map((s) => s.id), 'saved'];
+
+  const handlePanelTouchStart = (e) => {
+    const t = e.touches?.[0];
+    if (t) touchStartRef.current = { x: t.clientX, y: t.clientY };
+  };
+
+  const handlePanelTouchEnd = (e) => {
+    const start = touchStartRef.current;
+    const t = e.changedTouches?.[0];
+    touchStartRef.current = null;
+    if (!start || !t) return;
+    const dx = t.clientX - start.x;
+    const dy = t.clientY - start.y;
+    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+    const idx = tabOrder.indexOf(activeTab);
+    if (dx < 0 && idx < tabOrder.length - 1) setActiveTab(tabOrder[idx + 1]);
+    if (dx > 0 && idx > 0) setActiveTab(tabOrder[idx - 1]);
+  };
+
   return (
     <div className="aptitude-page-root">
+      <ReadingProgressBar />
       <Navbar />
       <main>
         <section className="page-banner">
@@ -484,7 +530,11 @@ export default function Aptitude() {
               </div>
             </div>
 
-            <div className="subject-panels">
+            <div
+              className="subject-panels"
+              onTouchStart={handlePanelTouchStart}
+              onTouchEnd={handlePanelTouchEnd}
+            >
               {activeSubject && (
                 <div className="subject-panel active" id={`panel-${activeSubject.id}`}>
                   <p className="subject-panel-intro">{activeSubject.intro}</p>
@@ -793,6 +843,8 @@ export default function Aptitude() {
         </section>
       </main>
       <Footer />
+      <ScrollToTopFab />
+      <ToastBanner message={toastMsg} />
     </div>
   );
 }
