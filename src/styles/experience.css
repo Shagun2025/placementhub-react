@@ -794,3 +794,597 @@
     transform: translateY(-8px) rotate(-45deg);
   }
 }
+
+
+/* Phase 4: Search, Filters, Category Chips, Empty State, Round Timeline Strip, Read More Modal */
+
+.experience-page-root .exp-controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-lg);
+}
+
+.experience-page-root .exp-filter-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.experience-page-root .exp-search-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 220px;
+  display: flex;
+  align-items: center;
+}
+
+.experience-page-root .exp-search-wrap i {
+  position: absolute;
+  left: 13px;
+  color: var(--text-secondary);
+  font-size: 14px;
+  pointer-events: none;
+}
+
+.experience-page-root .exp-search-input {
+  width: 100%;
+  padding: 10px 32px 10px 36px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-primary);
+  font-size: 14px;
+}
+
+.experience-page-root .exp-search-input:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+
+.experience-page-root .exp-search-clear {
+  position: absolute;
+  right: 10px;
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.experience-page-root .exp-select {
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-primary);
+  font-size: 13.5px;
+  max-width: 240px;
+  cursor: pointer;
+}
+
+.experience-page-root .exp-select:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+
+.experience-page-root .exp-reset-btn {
+  padding: 9px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--background-secondary);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+
+.experience-page-root .exp-reset-btn:hover {
+  border-color: var(--primary);
+}
+
+.experience-page-root .exp-category-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.experience-page-root .exp-chip {
+  padding: 7px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+
+.experience-page-root .exp-chip:hover {
+  border-color: var(--primary);
+  color: var(--text-primary);
+}
+
+.experience-page-root .exp-chip.active {
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  border-color: var(--primary-light);
+  color: white;
+}
+
+.experience-page-root .exp-empty-state {
+  text-align: center;
+  padding: var(--spacing-2xl) var(--spacing-md);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text-secondary);
+}
+
+.experience-page-root .exp-empty-state i {
+  font-size: 36px;
+  color: var(--primary);
+  margin-bottom: 10px;
+}
+
+.experience-page-root .exp-empty-state h3 {
+  color: var(--text-primary);
+  margin-bottom: 6px;
+}
+
+.experience-page-root .exp-empty-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: var(--spacing-md);
+}
+
+.experience-page-root .exp-share-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.experience-page-root .read-more-btn {
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: var(--primary);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.experience-page-root .read-more-btn:hover {
+  text-decoration: underline;
+}
+
+.experience-page-root .round-timeline-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  margin: 10px 0;
+  border-radius: var(--radius-sm);
+  background: var(--background-secondary);
+  border: 1px solid var(--border);
+}
+
+.experience-page-root .round-timeline-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.experience-page-root .round-step-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: white;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.experience-page-root .round-step-arrow {
+  color: var(--text-tertiary);
+  margin: 0 2px;
+}
+
+.experience-page-root .exp-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: rgba(15, 23, 42, 0.72);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-md);
+}
+
+.experience-page-root .exp-modal {
+  position: relative;
+  width: 100%;
+  max-width: 680px;
+  max-height: 86vh;
+  overflow-y: auto;
+  padding: var(--spacing-lg);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow-hover);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.experience-page-root .exp-modal-close {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--background-secondary);
+  color: var(--text-primary);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.experience-page-root .exp-modal-company {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--accent-secondary);
+}
+
+.experience-page-root .exp-modal-summary {
+  color: var(--text-secondary);
+  line-height: 1.7;
+  margin: 0;
+}
+
+.experience-page-root .exp-modal-rounds h5 {
+  font-size: 14px;
+  color: var(--text-primary);
+  margin: 4px 0 8px;
+}
+
+@media (max-width: 768px) {
+  .experience-page-root .exp-select {
+    max-width: none;
+    flex: 1;
+  }
+}
+
+
+/* Phase 5: Saved Tab, Helpful Button, Edit Modal, Most Asked Topics, Compare Companies, DSA Tag Links */
+
+.experience-page-root .exp-view-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: var(--spacing-md);
+}
+
+.experience-page-root .exp-view-tabs {
+  display: inline-flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.experience-page-root .exp-view-tab,
+.experience-page-root .exp-compare-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+
+.experience-page-root .exp-view-tab:hover,
+.experience-page-root .exp-compare-toggle:hover {
+  border-color: var(--primary);
+  color: var(--text-primary);
+}
+
+.experience-page-root .exp-view-tab.active,
+.experience-page-root .exp-compare-toggle.active {
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  border-color: var(--primary-light);
+  color: white;
+}
+
+.experience-page-root .exp-compare-panel {
+  margin-bottom: var(--spacing-lg);
+  padding: var(--spacing-md);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--primary);
+  background: var(--surface);
+  box-shadow: var(--shadow-soft);
+}
+
+.experience-page-root .exp-compare-selectors {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: var(--spacing-md);
+}
+
+.experience-page-root .exp-compare-vs {
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--accent-secondary);
+}
+
+.experience-page-root .exp-compare-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing-md);
+}
+
+.experience-page-root .exp-compare-card {
+  padding: var(--spacing-md);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--background-secondary);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.experience-page-root .exp-compare-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.experience-page-root .exp-compare-logo {
+  width: 64px;
+  height: 40px;
+  margin-bottom: 0;
+  padding: 6px;
+}
+
+.experience-page-root .exp-compare-head h4 {
+  margin: 0;
+  color: var(--text-primary);
+}
+
+.experience-page-root .exp-compare-cat {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent-secondary);
+}
+
+.experience-page-root .exp-compare-stats {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13.5px;
+  color: var(--text-secondary);
+}
+
+.experience-page-root .exp-compare-stats li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.experience-page-root .exp-compare-stats strong {
+  color: var(--text-primary);
+}
+
+.experience-page-root .exp-compare-topics-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+}
+
+.experience-page-root .most-asked-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  margin-bottom: var(--spacing-md);
+  border-radius: var(--radius-sm);
+  background: var(--background-secondary);
+  border: 1px solid var(--border);
+}
+
+.experience-page-root .most-asked-label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--accent-secondary);
+  white-space: nowrap;
+}
+
+.experience-page-root .most-asked-bar .tag-list {
+  margin: 0;
+}
+
+.experience-page-root .exp-card-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  flex-wrap: wrap;
+}
+
+.experience-page-root .exp-meta-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+
+.experience-page-root .exp-diff-badge {
+  background: rgba(99, 102, 241, 0.14);
+  color: var(--primary);
+}
+
+.experience-page-root .exp-result-badge {
+  background: rgba(16, 185, 129, 0.14);
+  color: var(--success);
+}
+
+.experience-page-root .exp-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--background-secondary);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all var(--transition);
+}
+
+.experience-page-root .exp-icon-btn:hover,
+.experience-page-root .exp-icon-btn.active-save {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: rgba(99, 102, 241, 0.1);
+}
+
+.experience-page-root .tag.tag-dsa a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.experience-page-root .tag.tag-dsa:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.experience-page-root .tag.tag-dsa i {
+  font-size: 10px;
+}
+
+.experience-page-root .exp-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.experience-page-root .helpful-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--background-secondary);
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+
+.experience-page-root .helpful-btn:hover,
+.experience-page-root .helpful-btn.active {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: rgba(99, 102, 241, 0.1);
+}
+
+.experience-page-root .exp-edit-form h3 {
+  margin: 0 0 4px;
+  color: var(--text-primary);
+}
+
+.experience-page-root .exp-edit-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.experience-page-root .exp-edit-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.experience-page-root .exp-edit-field input,
+.experience-page-root .exp-edit-field textarea {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--background-secondary);
+  color: var(--text-primary);
+  font-size: 13.5px;
+  font-family: inherit;
+}
+
+.experience-page-root .exp-edit-field input:focus,
+.experience-page-root .exp-edit-field textarea:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+
+.experience-page-root .exp-edit-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+@media (max-width: 768px) {
+  .experience-page-root .exp-compare-grid,
+  .experience-page-root .exp-edit-row {
+    grid-template-columns: 1fr;
+  }
+}
