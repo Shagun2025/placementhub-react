@@ -421,3 +421,42 @@ body.light-theme .form-textarea {
 body.light-theme .mobile-menu-backdrop {
   background: rgba(15, 23, 42, 0.35);
 }
+
+/* Signed-in user pill in Navbar */
+.nav-user-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px 5px 6px;
+  border-radius: 999px;
+  background: rgba(99, 102, 241, 0.14);
+  border: 1px solid rgba(99, 102, 241, 0.35);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 600;
+  transition: all var(--transition);
+}
+.nav-user-pill:hover {
+  border-color: var(--primary);
+  color: var(--primary-light);
+}
+.nav-user-avatar {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.mobile-user-info {
+  font-size: 13px;
+  color: var(--text-secondary);
+  padding-bottom: 6px;
+}
+@media (max-width: 768px) {
+  .nav-user-pill { display: none; }
+}

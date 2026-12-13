@@ -137,6 +137,71 @@
 .auth-status.show { display: flex; }
 .auth-status.success { background: rgba(16,185,129,.12); color: var(--success); border: 1px solid rgba(16,185,129,.3); }
 .auth-status.error { background: rgba(239,68,68,.12); color: var(--danger); border: 1px solid rgba(239,68,68,.3); }
+.auth-status.info { background: rgba(99,102,241,.12); color: var(--primary-light); border: 1px solid rgba(99,102,241,.35); }
+
+.auth-forgot-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--primary);
+  font-family: var(--font-family);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.auth-forgot-btn:hover { color: var(--primary-dark); text-decoration: underline; }
+
+.auth-already-actions { display: flex; flex-direction: column; gap: 12px; margin-top: 8px; }
+
+.demo-account-box {
+  background: rgba(99,102,241,.1);
+  border: 1px solid rgba(99,102,241,.35);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  margin-bottom: 20px;
+}
+.demo-account-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.demo-account-header i { color: var(--primary-light); margin-right: 4px; }
+.demo-login-btn {
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: var(--font-family);
+  cursor: pointer;
+  transition: transform var(--transition), box-shadow var(--transition);
+}
+.demo-login-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(99,102,241,.35); }
+.demo-login-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.demo-account-creds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.demo-account-creds code {
+  background: rgba(15,23,42,.35);
+  color: var(--text-primary);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 12px;
+}
+body.light-theme .demo-account-creds code {
+  background: rgba(99,102,241,.12);
+}
 
 .auth-divider {
   display: flex;
