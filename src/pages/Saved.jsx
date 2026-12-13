@@ -1,140 +1,18 @@
-import React, { useEffect } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import DsaNavbar from '../components/DsaNavbar';
+import {
+  DSA_STORAGE_EVENT,
+  getCompletedProblems,
+  getSavedProblems,
+  removeSavedProblem as removeSavedFromStorage,
+  toggleCompletedProblem
+} from '../utils/savedProblems';
 import '../styles/styleh.css';
 import '../styles/dsa.css';
 import '../styles/saved.css';
-
-// Saved Problems page component
-export default function Saved() {
-  useEffect(() => {
-    /* ===========================
-   Shared Save/Load Functionality
-=========================== */
-
-function loadSavedProblems() {
-  try {
-    const container = document.getElementById('saved-list');
-    if (!container) {
-      console.error('❌ Container not found!');
-      return;
-    }
-
-    const savedProblems = JSON.parse(localStorage.getItem('savedProblems')) || [];
-    console.log('📌 Loaded from localStorage:', savedProblems);
-
-    if (savedProblems.length === 0) {
-      container.innerHTML = `
-        <div class="empty-state">
-          <div class="empty-icon">
-            <i class="fas fa-bookmark"></i>
-          </div>
-          <h3>No Saved Problems Yet</h3>
-          <p>Go to the DSA Sheet and bookmark problems you want to save!</p>
-        </div>
-      `;
-      console.log('⚠️ No saved problems found');
-      return;
-    }
-
-    let html = '';
-    savedProblems.forEach((problem, index) => {
-      const difficulty = (problem.difficulty || 'medium').toLowerCase();
-      html += `
-        <div class="saved-item" data-difficulty="${difficulty}">
-          <div class="saved-info">
-            <div class="saved-problem-name">${problem.name}</div>
-            <div class="saved-meta">
-              <span class="saved-difficulty difficulty-${difficulty}">
-                ${(problem.difficulty || 'MEDIUM').toUpperCase()}
-              </span>
-              <span><i class="fas fa-code"></i> Practice on LeetCode</span>
-            </div>
-          </div>
-          <div class="saved-actions">
-            <button class="action-icon" title="View Solution" onclick="viewSolution('${problem.name.replace(/'/g, "\\'")}')">
-              <i class="fas fa-eye"></i>
-            </button>
-            <button class="action-icon" title="Remove" onclick="removeSavedProblem(${index})">
-              <i class="fas fa-trash"></i>
-            </button>
-          </div>
-        </div>
-      `;
-    });
-
-    container.innerHTML = html;
-    console.log('✅ Displayed', savedProblems.length, 'problems');
-  } catch (error) {
-    console.error('❌ Error loading problems:', error);
-  }
-}
-
-function removeSavedProblem(index) {
-  try {
-    let savedProblems = JSON.parse(localStorage.getItem('savedProblems')) || [];
-    const removed = savedProblems[index];
-    savedProblems.splice(index, 1);
-    localStorage.setItem('savedProblems', JSON.stringify(savedProblems));
-    console.log('🗑️ Removed:', removed.name);
-    loadSavedProblems();
-  } catch (error) {
-    console.error('❌ Error removing problem:', error);
-  }
-}
-
-function filterProblems(difficulty) {
-  try {
-    const buttons = document.querySelectorAll('.filter-btn');
-    buttons.forEach(btn => btn.classList.remove('active'));
-    event.target.classList.add('active');
-
-    const items = document.querySelectorAll('.saved-item');
-    items.forEach(item => {
-      if (difficulty === 'all' || item.getAttribute('data-difficulty') === difficulty) {
-        item.style.display = 'flex';
-      } else {
-        item.style.display = 'none';
-      }
-    });
-    console.log('🔍 Filtered by:', difficulty);
-  } catch (error) {
-    console.error('❌ Error filtering:', error);
-  }
-}
-
-function testLocalStorage() {
-  try {
-    const data = localStorage.getItem('savedProblems');
-    console.log('🧪 Testing localStorage...');
-    console.log('📦 Raw data:', data);
-
-    if (data) {
-      const parsed = JSON.parse(data);
-      alert('✅ Found ' + parsed.length + ' saved problems!\n\n' + parsed.map(p => `• ${p.name} (${p.difficulty})`).join('\n'));
-      loadSavedProblems();
-    } else {
-      alert('❌ No saved problems found in localStorage\n\nMake sure you save problems from the DSA Sheet first!');
-    }
-  } catch (error) {
-    console.error('❌ Error testing localStorage:', error);
-    alert('❌ Error: ' + error.message);
-  }
-}
-
-// Initialize on page load
-document.addEventListener('DOMContentLoaded', function() {
-  console.log('📄 Page loaded, loading saved problems...');
-  loadSavedProblems();
-});
-
-window.addEventListener('load', function() {
-  setTimeout(loadSavedProblems, 100);
-});
-
-    // Saved page JavaScript
-// Features and behavior are kept the same.
 
 // Comprehensive Solutions Database
 const solutionsDatabase = {
@@ -842,277 +720,268 @@ void dfs(
 };
 
 
-// =====================================================
-// VIEW SOLUTION
-// =====================================================
+function findSolution(problemName) {
+  if (!problemName) return null;
+  if (solutionsDatabase[problemName]) return solutionsDatabase[problemName];
 
-function viewSolution(problemName) {
+  const exactKey = Object.keys(solutionsDatabase).find(
+    (key) => key.toLowerCase().trim() === problemName.toLowerCase().trim()
+  );
+  if (exactKey) return solutionsDatabase[exactKey];
 
-    let solution = solutionsDatabase[problemName];
+  const normalize = (name) => name.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const normalizedName = normalize(problemName);
+  const flexKey = Object.keys(solutionsDatabase).find((key) => {
+    const normalizedKey = normalize(key);
+    return normalizedKey.includes(normalizedName) || normalizedName.includes(normalizedKey);
+  });
 
-    // 1. Exact match ignoring uppercase/lowercase
-    if (!solution) {
-
-        const matchedKey = Object.keys(solutionsDatabase).find(
-            key =>
-                key.toLowerCase().trim() ===
-                problemName.toLowerCase().trim()
-        );
-
-        if (matchedKey) {
-            solution = solutionsDatabase[matchedKey];
-        }
-    }
-
-    // 2. Flexible match
-    // Example:
-    // "Two Sum" -> "Two Sum Problem"
-    // "Reverse Array " -> "Reverse Array"
-    if (!solution) {
-
-        const normalize = name =>
-            name
-                .toLowerCase()
-                .replace(/[^a-z0-9]/g, '');
-
-        const normalizedName = normalize(problemName);
-
-        const matchedKey = Object.keys(solutionsDatabase).find(key => {
-
-            const normalizedKey = normalize(key);
-
-            return (
-                normalizedKey.includes(normalizedName) ||
-                normalizedName.includes(normalizedKey)
-            );
-        });
-
-        if (matchedKey) {
-            solution = solutionsDatabase[matchedKey];
-        }
-    }
-
-    // 3. If no solution exists
-    if (!solution) {
-
-        alert(
-            `Solution for "${problemName}" will be added soon!`
-        );
-
-        return;
-    }
-
-    // =================================================
-    // OPEN SOLUTION MODAL
-    // =================================================
-
-    const modal =
-        document.getElementById('solutionModal');
-
-    const title =
-        document.getElementById('solutionTitle');
-
-    const body =
-        document.getElementById('solutionBody');
-
-    title.textContent =
-        `${problemName} - Solution`;
-
-    body.innerHTML = `
-
-        <h3>
-            ${solution.approach}
-        </h3>
-
-        <p>
-            ${solution.description}
-        </p>
-
-
-        <h4>
-            Code Solution:
-        </h4>
-
-        <div class="code-block">
-            ${solution.code
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')}
-        </div>
-
-
-        <h4>
-            Complexity Analysis:
-        </h4>
-
-        <div class="complexity">
-
-            <div class="complexity-item">
-
-                <div class="complexity-label">
-                    Time Complexity
-                </div>
-
-                <div class="complexity-value">
-                    ${solution.timeComplexity}
-                </div>
-
-            </div>
-
-
-            <div class="complexity-item">
-
-                <div class="complexity-label">
-                    Space Complexity
-                </div>
-
-                <div class="complexity-value">
-                    ${solution.spaceComplexity}
-                </div>
-
-            </div>
-
-        </div>
-
-
-        <h4>
-            Key Points:
-        </h4>
-
-        <ul>
-
-            ${solution.keyPoints
-                .map(
-                    point => `<li>${point}</li>`
-                )
-                .join('')}
-
-        </ul>
-    `;
-
-    modal.classList.add('active');
+  return flexKey ? solutionsDatabase[flexKey] : null;
 }
 
+// Saved Problems page component
+export default function Saved() {
+  const [savedProblems, setSavedProblems] = useState([]);
+  const [completedNames, setCompletedNames] = useState(() => new Set());
+  const [filter, setFilter] = useState('all');
+  const [activeSolution, setActiveSolution] = useState(null);
+  const [notice, setNotice] = useState('');
 
-// =====================================================
-// CLOSE SOLUTION
-// =====================================================
-
-function closeSolution() {
-
-    const modal =
-        document.getElementById('solutionModal');
-
-    modal.classList.remove('active');
-}
-
-
-// =====================================================
-// CLOSE MODAL WHEN CLICKING OUTSIDE
-// =====================================================
-
-document.addEventListener('click', function(e) {
-
-    const modal =
-        document.getElementById('solutionModal');
-
-    if (e.target === modal) {
-        closeSolution();
-    }
-
-});
-
-    window.loadSavedProblems = loadSavedProblems;
-    window.removeSavedProblem = removeSavedProblem;
-    window.filterProblems = filterProblems;
-    window.testLocalStorage = testLocalStorage;
-    window.viewSolution = viewSolution;
-    window.closeSolution = closeSolution;
-
-    loadSavedProblems();
-
-    return () => {
-      delete window.loadSavedProblems;
-      delete window.removeSavedProblem;
-      delete window.filterProblems;
-      delete window.testLocalStorage;
-      delete window.viewSolution;
-      delete window.closeSolution;
-    };
+  const refreshData = useCallback(() => {
+    setSavedProblems(getSavedProblems());
+    setCompletedNames(new Set(getCompletedProblems().map((p) => p.name.toLowerCase())));
   }, []);
+
+  useEffect(() => {
+    refreshData();
+    window.addEventListener(DSA_STORAGE_EVENT, refreshData);
+    window.addEventListener('storage', refreshData);
+    return () => {
+      window.removeEventListener(DSA_STORAGE_EVENT, refreshData);
+      window.removeEventListener('storage', refreshData);
+    };
+  }, [refreshData]);
+
+  const handleRemove = (problem) => {
+    removeSavedFromStorage(problem.id || problem.name);
+    refreshData();
+  };
+
+  const handleToggleComplete = (problem) => {
+    toggleCompletedProblem(problem);
+    refreshData();
+  };
+
+  const handleViewSolution = (problemName) => {
+    const sol = findSolution(problemName);
+    if (!sol) {
+      setNotice(`Solution for "${problemName}" will be added soon!`);
+      setTimeout(() => setNotice(''), 2500);
+      return;
+    }
+    setActiveSolution({ problemName, ...sol });
+  };
+
+  const filteredProblems =
+    filter === 'all'
+      ? savedProblems
+      : savedProblems.filter((p) => (p.difficulty || 'medium').toLowerCase() === filter);
 
   return (
     <div className="dsa-theme-root saved-page-root">
       <Navbar />
       <main className="dsa-main">
-<div className="dsa-container">
+        <div className="dsa-container">
+          <DsaNavbar />
 
-<DsaNavbar />
+          <section className="dsa-content">
+            <header className="dsa-header">
+              <h1 className="dsa-title">
+                <span className="title-primary">Saved Problems -</span>
+                <span className="title-accent">Your Bookmarked Questions</span>
+              </h1>
+              <div className="header-description">
+                <ul className="description-list">
+                  <li>All your bookmarked problems in one place ({savedProblems.length} saved)</li>
+                  <li>Filter by difficulty level or mark problems complete</li>
+                  <li>Synced directly with your DSA Sheet &amp; Progress Tracker</li>
+                </ul>
+              </div>
+              <div className="header-actions">
+                <button className="action-pill" onClick={refreshData}>
+                  <i className="fas fa-sync"></i> Refresh
+                </button>
+                <Link to="/dsa" className="action-pill" style={{ textDecoration: 'none' }}>
+                  <i className="fas fa-code"></i> DSA Sheet
+                </Link>
+                <Link to="/progress" className="action-pill" style={{ textDecoration: 'none' }}>
+                  <i className="fas fa-chart-line"></i> View Progress
+                </Link>
+              </div>
+            </header>
 
-<section className="dsa-content">
+            {notice && (
+              <div
+                style={{
+                  marginBottom: '16px',
+                  padding: '10px 14px',
+                  borderRadius: '8px',
+                  background: 'rgba(99, 102, 241, 0.15)',
+                  border: '1px solid #6366f1',
+                  color: 'var(--text-primary)'
+                }}
+              >
+                {notice}
+              </div>
+            )}
 
-<header className="dsa-header">
-<h1 className="dsa-title">
-<span className="title-primary">Saved Problems -</span>
-<span className="title-accent">Your Bookmarked Questions</span>
-</h1>
-<div className="header-description">
-<ul className="description-list">
-<li>All your bookmarked problems in one place</li>
-<li>Filter by difficulty level</li>
-<li>Quick access to problems you want to revisit</li>
-</ul>
-</div>
-</header>
+            <div className="filter-bar">
+              {['all', 'easy', 'medium', 'hard'].map((level) => (
+                <button
+                  key={level}
+                  className={`filter-btn ${filter === level ? 'active' : ''}`}
+                  onClick={() => setFilter(level)}
+                >
+                  {level === 'all' ? 'All Problems' : level.charAt(0).toUpperCase() + level.slice(1)}
+                </button>
+              ))}
+            </div>
 
-<div style={{"marginBottom":"20px","display":"flex","gap":"10px"}}>
-<button onClick={() => { loadSavedProblems() }} style={{"padding":"10px 20px","backgroundColor":"#6366f1","color":"white","border":"none","borderRadius":"6px","cursor":"pointer","fontWeight":"600"}}>
-<i className="fas fa-sync"></i> Refresh
-</button>
-<button onClick={() => { testLocalStorage() }} style={{"padding":"10px 20px","backgroundColor":"#8b5cf6","color":"white","border":"none","borderRadius":"6px","cursor":"pointer","fontWeight":"600"}}>
-<i className="fas fa-bug"></i> Test
-</button>
-</div>
+            <div className="saved-list" id="saved-list">
+              {filteredProblems.length === 0 ? (
+                <div className="empty-state">
+                  <div className="empty-icon">
+                    <i className="fas fa-bookmark"></i>
+                  </div>
+                  <h3>{savedProblems.length === 0 ? 'No Saved Problems Yet' : `No ${filter} saved problems`}</h3>
+                  <p>
+                    {savedProblems.length === 0
+                      ? 'Go to the DSA Sheet and bookmark problems you want to save!'
+                      : 'Try switching the difficulty filter above.'}
+                  </p>
+                </div>
+              ) : (
+                filteredProblems.map((problem) => {
+                  const difficulty = (problem.difficulty || 'medium').toLowerCase();
+                  const isCompleted = completedNames.has(problem.name.toLowerCase());
+                  return (
+                    <div
+                      key={problem.id || problem.name}
+                      className="saved-item"
+                      data-difficulty={difficulty}
+                      style={{ opacity: isCompleted ? 0.78 : 1 }}
+                    >
+                      <div className="saved-info">
+                        <div className="saved-problem-name">
+                          {problem.name}{' '}
+                          {isCompleted && (
+                            <span
+                              style={{
+                                marginLeft: '8px',
+                                fontSize: '12px',
+                                color: '#10b981',
+                                fontWeight: 600
+                              }}
+                            >
+                              ✓ Completed
+                            </span>
+                          )}
+                        </div>
+                        <div className="saved-meta">
+                          <span className={`saved-difficulty difficulty-${difficulty}`}>
+                            {difficulty.toUpperCase()}
+                          </span>
+                          {problem.category && <span>{problem.category}</span>}
+                          {problem.practiceUrl ? (
+                            <a
+                              href={problem.practiceUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              style={{ color: 'var(--primary)', textDecoration: 'none' }}
+                            >
+                              <i className="fas fa-code"></i> Practice on LeetCode
+                            </a>
+                          ) : (
+                            <span>
+                              <i className="fas fa-code"></i> Practice on LeetCode
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                      <div className="saved-actions">
+                        <button
+                          className="action-icon"
+                          title={isCompleted ? 'Mark Incomplete' : 'Mark as Complete'}
+                          onClick={() => handleToggleComplete(problem)}
+                          style={isCompleted ? { color: '#10b981', borderColor: '#10b981' } : undefined}
+                        >
+                          <i className={isCompleted ? 'fas fa-check-circle' : 'far fa-check-circle'}></i>
+                        </button>
+                        <button
+                          className="action-icon"
+                          title="View Solution"
+                          onClick={() => handleViewSolution(problem.name)}
+                        >
+                          <i className="fas fa-eye"></i>
+                        </button>
+                        <button
+                          className="action-icon"
+                          title="Remove"
+                          onClick={() => handleRemove(problem)}
+                        >
+                          <i className="fas fa-trash"></i>
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          </section>
+        </div>
+      </main>
 
-<div className="filter-bar">
-<button className="filter-btn active" onClick={() => { filterProblems('all') }}>
-All Problems
-</button>
-<button className="filter-btn" onClick={() => { filterProblems('easy') }}>
-Easy
-</button>
-<button className="filter-btn" onClick={() => { filterProblems('medium') }}>
-Medium
-</button>
-<button className="filter-btn" onClick={() => { filterProblems('hard') }}>
-Hard
-</button>
-</div>
-
-<div className="saved-list" id="saved-list">
-<div className="empty-state">
-<div className="empty-icon">
-<i className="fas fa-bookmark"></i>
-</div>
-<h3>No Saved Problems Yet</h3>
-<p>Go to the DSA Sheet and bookmark problems you want to save!</p>
-</div>
-</div>
-</section>
-</div>
-</main>
-
-<div id="solutionModal" className="solution-modal">
-<div className="solution-content">
-<div className="solution-header">
-<h2 id="solutionTitle">Solution</h2>
-<button className="close-solution" onClick={() => { closeSolution() }}>&times;</button>
-</div>
-<div className="solution-body" id="solutionBody">
-
-</div>
-</div>
-</div>
-
+      <div
+        id="solutionModal"
+        className={`solution-modal ${activeSolution ? 'active' : ''}`}
+        onClick={(e) => {
+          if (e.target === e.currentTarget) setActiveSolution(null);
+        }}
+      >
+        {activeSolution && (
+          <div className="solution-content">
+            <div className="solution-header">
+              <h2 id="solutionTitle">{activeSolution.problemName} - Solution</h2>
+              <button className="close-solution" onClick={() => setActiveSolution(null)}>
+                &times;
+              </button>
+            </div>
+            <div className="solution-body" id="solutionBody">
+              <h3>{activeSolution.approach}</h3>
+              <p>{activeSolution.description}</p>
+              <h4>Code Solution:</h4>
+              <div className="code-block">{activeSolution.code}</div>
+              <h4>Complexity Analysis:</h4>
+              <div className="complexity">
+                <div className="complexity-item">
+                  <div className="complexity-label">Time Complexity</div>
+                  <div className="complexity-value">{activeSolution.timeComplexity}</div>
+                </div>
+                <div className="complexity-item">
+                  <div className="complexity-label">Space Complexity</div>
+                  <div className="complexity-value">{activeSolution.spaceComplexity}</div>
+                </div>
+              </div>
+              <h4>Key Points:</h4>
+              <ul>
+                {activeSolution.keyPoints.map((point, idx) => (
+                  <li key={idx}>{point}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        )}
+      </div>
 
       <Footer />
     </div>
