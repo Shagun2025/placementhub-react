@@ -350,3 +350,83 @@
 @media (max-width: 900px) and (orientation: landscape) {
   .hero-section { height: auto; min-height: auto; padding: 96px 0 48px; }
 }
+
+
+/* Light Theme Overrides for Home Page */
+body.light-theme .trusted-section {
+  background: linear-gradient(135deg, #FFFFFF 0%, #F1F5F9 100%);
+  border-bottom-color: #E2E8F0;
+}
+
+body.light-theme .trusted-title {
+  color: #475569;
+}
+
+body.light-theme .company-logo {
+  background: linear-gradient(135deg, #FFFFFF 0%, #EEF2FF 100%);
+  border-color: #E2E8F0;
+  color: #334155;
+}
+
+body.light-theme .stats-section,
+body.light-theme .roadmap-section,
+body.light-theme .testimonials-section,
+body.light-theme .contact-section {
+  background: linear-gradient(135deg, #F8FAFC 0%, #EEF2FF 100%);
+}
+
+body.light-theme .faq-section {
+  background: linear-gradient(135deg, #F1F5F9 0%, #F8FAFC 100%);
+}
+
+body.light-theme .stats-card,
+body.light-theme .feature-card,
+body.light-theme .roadmap-content,
+body.light-theme .why-choose-card,
+body.light-theme .testimonial-card {
+  background: linear-gradient(135deg, #FFFFFF 0%, #F8FAFC 100%);
+  border-color: #E2E8F0;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+}
+
+body.light-theme .stats-card:hover,
+body.light-theme .feature-card:hover,
+body.light-theme .why-choose-card:hover,
+body.light-theme .testimonial-card:hover {
+  background: linear-gradient(135deg, #FFFFFF 0%, #EEF2FF 100%);
+  box-shadow: 0 16px 36px rgba(99, 102, 241, 0.14);
+}
+
+body.light-theme .stats-card .title,
+body.light-theme .feature-card p,
+body.light-theme .roadmap-content p,
+body.light-theme .why-choose-card p,
+body.light-theme .testimonial-info p,
+body.light-theme .testimonial-text,
+body.light-theme .accordion-content {
+  color: #475569;
+}
+
+body.light-theme .feature-card h3,
+body.light-theme .why-choose-card h3,
+body.light-theme .testimonial-info h4,
+body.light-theme .accordion-header h4,
+body.light-theme .form-label {
+  color: #0F172A;
+}
+
+body.light-theme .roadmap-step::before {
+  border-color: #F8FAFC;
+}
+
+body.light-theme .accordion-item {
+  border-top-color: #E2E8F0;
+  background: #FFFFFF;
+}
+
+body.light-theme .form-input,
+body.light-theme .form-textarea {
+  background: #FFFFFF;
+  border-color: #CBD5E1;
+  color: #0F172A;
+}

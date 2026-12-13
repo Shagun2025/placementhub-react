@@ -475,13 +475,18 @@ export default function Experience() {
                 </button>
               </div>
 
-              <button
-                type="button"
-                className={`exp-compare-toggle${showCompare ? ' active' : ''}`}
-                onClick={() => setShowCompare((s) => !s)}
-              >
-                <i className="fas fa-scale-balanced"></i> Compare Companies
-              </button>
+              <div className="exp-view-actions">
+                <button
+                  type="button"
+                  className={`exp-compare-toggle${showCompare ? ' active' : ''}`}
+                  onClick={() => setShowCompare((s) => !s)}
+                >
+                  <i className="fas fa-scale-balanced"></i> Compare Companies
+                </button>
+                <Link to="/share-experience" className="exp-share-btn exp-share-top-btn">
+                  <i className="fas fa-pen-to-square"></i> Share Experience
+                </Link>
+              </div>
             </div>
 
             {showCompare && (

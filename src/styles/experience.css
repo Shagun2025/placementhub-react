@@ -112,7 +112,7 @@
   align-items: center;
   gap: var(--spacing-xs);
   padding: var(--spacing-sm);
-  background: linear-gradient(135deg, var(--surface) 0%, rgba(51, 65, 85, 0.5) 100%);
+  background: var(--card-bg);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-soft);
@@ -281,7 +281,7 @@
   align-items: center;
   gap: var(--spacing-md);
   padding: var(--spacing-md);
-  background: linear-gradient(135deg, var(--surface) 0%, rgba(51, 65, 85, 0.5) 100%);
+  background: var(--card-bg);
   border: 1px solid var(--border);
   border-left: 4px solid var(--primary);
   border-radius: var(--radius-md);
@@ -344,7 +344,7 @@
 }
 
 .experience-card {
-  background: linear-gradient(135deg, var(--surface) 0%, rgba(51, 65, 85, 0.5) 100%);
+  background: var(--card-bg);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   padding: var(--spacing-md);
@@ -650,7 +650,7 @@
   margin: 0 auto;
   padding: var(--spacing-xl);
   text-align: center;
-  background: linear-gradient(135deg, var(--surface) 0%, rgba(51, 65, 85, 0.5) 100%);
+  background: var(--card-bg);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-soft);
@@ -1019,6 +1019,10 @@
   align-items: center;
   justify-content: center;
   padding: var(--spacing-md);
+}
+
+body.light-theme .experience-page-root .exp-modal-backdrop {
+  background: rgba(15, 23, 42, 0.42);
 }
 
 .experience-page-root .exp-modal {
@@ -1412,4 +1416,17 @@
     flex: 0 0 148px;
     scroll-snap-align: start;
   }
+}
+
+.experience-page-root .exp-view-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.experience-page-root .exp-share-top-btn {
+  padding: 9px 18px;
+  border-radius: 999px;
+  font-size: 13.5px;
 }

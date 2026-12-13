@@ -80,7 +80,7 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   padding: var(--spacing-lg);
-  background: linear-gradient(135deg, var(--surface) 0%, rgba(51, 65, 85, 0.5) 100%);
+  background: var(--card-bg);
   box-shadow: var(--shadow-soft);
   transition: border-color var(--transition);
 }

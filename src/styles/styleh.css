@@ -192,7 +192,7 @@ a:hover {
   left: 0;
   right: 0;
   height: 72px;
-  background: linear-gradient(135deg, var(--surface) 0%, rgba(30, 41, 59, 0.8) 100%);
+  background: var(--navbar-bg);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--border);
   display: flex;
@@ -365,7 +365,7 @@ body.light-theme .theme-toggle .toggle-circle {
 =========================== */
 
 .card {
-  background: linear-gradient(135deg, var(--surface) 0%, rgba(51, 65, 85, 0.5) 100%);
+  background: var(--card-bg);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   padding: var(--spacing-md);
@@ -545,7 +545,7 @@ body.light-theme .theme-toggle .toggle-circle {
 
 .dsa-theme-root footer,
 .dsa-theme-root .footer {
-  background: linear-gradient(135deg, #0F172A 0%, rgba(15, 23, 42, 0.95) 100%);
+  background: var(--footer-bg);
   border-top: 2px solid var(--primary);
   color: #e0e0e0;
   padding: var(--spacing-3xl) var(--spacing-lg) var(--spacing-lg);

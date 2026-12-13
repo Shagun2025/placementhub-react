@@ -102,7 +102,7 @@
   padding: 14px 28px;
   border: 1px solid var(--border);
   border-radius: 50px;
-  background: linear-gradient(135deg, var(--surface) 0%, rgba(51, 65, 85, 0.5) 100%);
+  background: var(--card-bg);
   color: var(--text-secondary);
   font-size: 15px;
   font-weight: 600;
@@ -181,7 +181,7 @@
 .topic-item {
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  background: linear-gradient(135deg, var(--surface) 0%, rgba(51, 65, 85, 0.5) 100%);
+  background: var(--card-bg);
   box-shadow: var(--shadow-soft);
   overflow: hidden;
 }
